@@ -3,6 +3,96 @@
 This guide documents breaking API changes and how to update existing code,
 newest first. The first group is unreleased; the rest shipped up to 2026.3.1.
 
+## `ThemeSchemeRole` and `ThemePaletteRole` are scoped enums
+
+**Before:** `enum ThemeSchemeRole : size_t` and `enum ThemePaletteRole :
+size_t`. Their enumerators were also visible unqualified in `guillaume`
+(`Dark`, `Neutral`, ...), converted implicitly to an integer, and the
+counts were named `ThemeSchemeCount` and `ThemePaletteCount`.
+
+**After:** `enum class ThemeSchemeRole : std::size_t` and `enum class
+ThemePaletteRole : std::size_t`. The counts are `ThemeSchemeRole::Count` and
+`ThemePaletteRole::Count`, like `SchemeColorRole::Count`.
+
+**Update:** qualify the enumerators, rename the counts, and cast where a
+role is used as a number:
+
+```cpp
+// Before
+setActiveScheme(Dark);
+for (std::size_t i = 0; i < ThemeSchemeCount; ++i)
+    theme.getScheme(static_cast<ThemeSchemeRole>(i));
+
+// After
+setActiveScheme(ThemeSchemeRole::Dark);
+for (std::size_t i = 0;
+     i < static_cast<std::size_t>(ThemeSchemeRole::Count); ++i)
+    theme.getScheme(static_cast<ThemeSchemeRole>(i));
+```
+
+Code that already wrote `ThemeSchemeRole::Dark` or
+`ThemePaletteRole::Neutral` compiles unchanged.
+
+## Theme role lookups validate the role
+
+**Before:** `Scheme::getColor()` / `setColor()`, `Theme::getScheme()` /
+`setScheme()` / `getPalette()` / `setPalette()` and `setActiveScheme()`
+indexed without a check; a `Count` enumerator or a cast integer out of
+range was undefined behaviour.
+
+**After:** they throw `std::out_of_range` and change nothing.
+`getActiveColor()` throws the same way through `Scheme::getColor()`.
+
+**Update:** No change required for valid roles.
+
+## `RadioGroup` rejects an index that names no option everywhere
+
+**Before:** only `RadioGroup::setValue()` / `systems::RadioGroup::select()`
+threw `std::out_of_range`. `RadioGroup::Builder::withValue()` accepted any
+index and the group then showed no selection; `systems::RadioGroup::press()`
+ignored an unknown index.
+
+**After:** one rule: an index is valid when it is smaller than the number of
+options. Building a group with another initial value, and `press()` with
+another index, throw `std::out_of_range`.
+
+**Update:** Pass `withValue()` an index of an option given to the builder, or
+do not call it to start with no selection.
+
+## A selection group that allows an empty selection can be emptied
+
+**Before:** `systems::Selection::reconcile()` selected the last recorded child
+again when no child was selected, even in a group that allows an empty
+selection; emptying it also took `SelectionGroup::clearSelection()`.
+
+**After:** deselecting the selected child, or
+`systems::Selection::select(..., ecs::Entity::InvalidIdentifier)`, empties a
+group whose `isEmptyAllowed()` is true. A group that does not allow it still
+restores its previous child, when that child is still one of its children.
+
+**Update:** Call `setAllowEmpty(false)` on a group that must always keep a
+selection, as the navigation bar and drawer do.
+
+## `LocalStorage` defaults to the per-user data directory
+
+**Before:** a `LocalStorage` built without a path, such as the one every
+`Application` owns, used `.guillaume-local-storage.db` in the working
+directory.
+
+**After:** it uses `guillaume/local-storage.db` in the per-user data directory
+of the platform: `%LOCALAPPDATA%` on Windows, `$XDG_DATA_HOME` or
+`~/.local/share` on Linux, `~/Library/Application Support` on macOS, and the
+temporary directory when the variable is not set. The file is shared by every
+guillaume application of the user.
+
+**Update:** items saved in the old file are not read any more. Move the file
+to the path returned by `LocalStorage::defaultStoragePath()` to keep them, and
+delete the `.guillaume-local-storage.db` left in build and install
+directories. A `LocalStorage` built with an explicit path is unchanged.
+
+`setItem()`, `getItem()` and `removeItem()` now throw `std::runtime_error`
+when SQLite fails; a failure used to be ignored.
+
 ## Entity `Director` classes are folded into their `Builder`
 
 **Before:** every entity had a `Builder` and a `Director`; presets were called

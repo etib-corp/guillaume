@@ -34,11 +34,7 @@ namespace guillaume::systems
 
 	Focus::Focus(event::EventBus &eventBus, utility::Engine &engine)
 		: ecs::SystemFiller<components::Focus, components::Transform,
-							components::Bound,
-							components::MouseButtonInteraction,
-							components::HandButtonInteraction,
-							components::HandPinchInteraction,
-							components::HandPokeInteraction>(ecs::Phase::Event)
+							components::Bound>(ecs::Phase::Event)
 		, event::EventManager<utility::event::KeyboardEvent>(eventBus)
 		, _engine(engine)
 		, _focusedEntity(std::nullopt)
@@ -49,6 +45,14 @@ namespace guillaume::systems
 
 	void Focus::setFocus(const ecs::Entity::Identifier &entityIdentifier)
 	{
+		// Nothing changes for the entity that already owns the focus: its
+		// focus-gained handler must not run again (a held press calls this
+		// on every frame).
+		if (_focusedEntity.has_value()
+			&& _focusedEntity.value() == entityIdentifier) {
+			return;
+		}
+
 		// Save the current focused entity as last focused before changing
 		if (_focusedEntity.has_value()
 			&& _focusedEntity.value() != entityIdentifier) {
@@ -301,6 +305,21 @@ namespace guillaume::systems
 
 	void Focus::prepare(void)
 	{
+		// The remembered identifiers belong to the scene they were set in:
+		// forget them when another scene's registry is bound. No handler is
+		// called and no flag is written, the bound registry is not theirs.
+		const ecs::ComponentRegistry *registry = &this->getComponentRegistry();
+		if (registry != _lastRegistry) {
+			if (_lastRegistry != nullptr) {
+				if (_focusedEntity.has_value()) {
+					_engine.setShouldCaptureViewportInput(true);
+				}
+				_focusedEntity	   = std::nullopt;
+				_lastFocusedEntity = std::nullopt;
+			}
+			_lastRegistry = registry;
+		}
+
 		_focusables.clear();
 		consumeNextEvent();
 	}

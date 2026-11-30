@@ -36,7 +36,6 @@
 #include "guillaume/components/elevation.hpp"
 #include "guillaume/components/transform.hpp"
 #include "guillaume/systems/button_style.hpp"
-#include "guillaume/systems/fab_style.hpp"
 #include "guillaume/systems/style_helpers.hpp"
 #include "guillaume/systems/button.hpp"
 #include "guillaume/systems/layout.hpp"
@@ -100,18 +99,39 @@ namespace guillaume::systems
 		const bool disabled	  = Button::isDisabled(registry, identifier);
 		const bool hovered	  = Button::isHovered(registry, identifier);
 		const bool pressed	  = Button::isPressed(registry, identifier);
+		const bool visible	  = button.isVisible();
 		const bool toggle	  = button.isToggle();
 		const bool selected	  = button.isSelected();
 		const auto colorStyle = config.getColorStyle();
 		// M3 elevated buttons rest at level 1 and lift to level 2 on hover;
 		// every other style, and any disabled button, is flat.
 		auto level = theme::ElevationLevel::Level0;
-		if (colorStyle == Color::Elevated && !disabled) {
+		if (colorStyle == Color::Elevated && !disabled && visible) {
 			level = (hovered && !pressed) ? theme::ElevationLevel::Level2
 										  : theme::ElevationLevel::Level1;
 		}
 		registry.getComponent<components::Elevation>(identifier)
 			.setElevationLevel(level);
+
+		// A hidden button keeps its place but draws nothing.
+		if (!visible) {
+			registry.getComponent<components::Color>(identifier)
+				.setColor(style::transparentColor());
+
+			registry.getComponent<components::Borders>(identifier)
+				.setColor(style::transparentColor())
+				.setWidth(1.0f);
+
+			if (icon) {
+				icon.setColor(style::transparentColor());
+			}
+
+			if (label) {
+				label.setColor(style::transparentColor());
+			}
+
+			return;
+		}
 
 		if (disabled) {
 			registry.getComponent<components::Color>(identifier)
@@ -178,8 +198,8 @@ namespace guillaume::systems
 		const bool uppercase	= config.isUppercase();
 		const float iconSize	= iconFontSize(registry, identifier);
 		const float radius		= button_style::getBorderRadius(
-			size, button_style::getRestingShape(shape, toggle, selected, morph),
-			pressed);
+			 size, button_style::getRestingShape(shape, toggle, selected, morph),
+			 pressed);
 
 		// A button joined to its neighbours keeps the corners its group gave
 		// it; writing the uniform radius first would flip Borders each frame.
@@ -191,10 +211,6 @@ namespace guillaume::systems
 				.setBottomLeftRadius(corners->bottomLeft);
 		} else {
 			borders.setBorderRadius(radius);
-		}
-
-		if (!icon && !label) {
-			return;
 		}
 
 		const float fontHeight = iconSize;
@@ -223,34 +239,35 @@ namespace guillaume::systems
 		const bool hasLabel = static_cast<bool>(label);
 
 		const float iconWidth	= hasIcon
-			? registry.getComponent<components::Bound>(icon.getIdentifier())
-				  .getWidth()
-			: 0.0f;
+			  ? registry.getComponent<components::Bound>(icon.getIdentifier())
+					.getWidth()
+			  : 0.0f;
 		const float iconHeight	= hasIcon
-			? registry.getComponent<components::Bound>(icon.getIdentifier())
-				  .getHeight()
-			: 0.0f;
+			 ? registry.getComponent<components::Bound>(icon.getIdentifier())
+				   .getHeight()
+			 : 0.0f;
 		const float labelWidth	= hasLabel
-			? registry.getComponent<components::Bound>(label.getIdentifier())
-				  .getWidth()
-			: 0.0f;
+			 ? registry.getComponent<components::Bound>(label.getIdentifier())
+				   .getWidth()
+			 : 0.0f;
 		const float labelHeight = hasLabel
 			? registry.getComponent<components::Bound>(label.getIdentifier())
 				  .getHeight()
 			: 0.0f;
 
-		const float gap			  = (!button.getIconGlyphName().empty()
-									 && !button.getLabelContent().empty())
-			? button_style::getSpaceBetweenIconAndLabel(size)
-			: 0.0f;
+		// The gap separates two children that both take room, whatever the
+		// names stored in the component say.
+		const float gap			  = (iconWidth > 0.0f && labelWidth > 0.0f)
+					  ? button_style::getSpaceBetweenIconAndLabel(size)
+					  : 0.0f;
 		const float contentWidth  = iconWidth + gap + labelWidth;
 		const float contentHeight = std::max(iconHeight, labelHeight);
 
 		// The label typography (labelLarge) is independent of the icon size;
 		// the container grows to the larger child and to the M3 minimums.
 		const float minHeight	= (size == Size::ExtraSmall)
-			? 0.0f
-			: components::CommonButton::MinHeight;
+			  ? 0.0f
+			  : components::CommonButton::MinHeight;
 		const float buttonWidth = std::max(
 			{ contentWidth
 				  + button_style::getWidthPadding(size, compact) * 2.0f,

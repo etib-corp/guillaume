@@ -17,9 +17,10 @@ model, scene management, event dispatching, and storage helpers.
 - **Events** — an `EventBus` routes typed events to subscribed listeners and
   systems.
 - **Storage** — `LocalStorage` (SQLite-backed, persistent) and
-  `SessionStorage` (in-memory) key-value helpers. If the storage file cannot
-  be opened, `LocalStorage` keeps working in memory and
-  `isPersistent()` returns `false`.
+  `SessionStorage` (in-memory) key-value helpers. `LocalStorage` defaults to
+  `guillaume/local-storage.db` in the per-user data directory of the platform
+  and accepts any other path. If the storage file cannot be opened,
+  `LocalStorage` keeps working in memory and `isPersistent()` returns `false`.
 - **Theme & metadata** — component metadata and theming support.
 
 ## Quickstart
@@ -29,6 +30,9 @@ one `Scene` type:
 
 ```cpp
 #include <utility/engine.hpp>
+
+#include <utility/ressource_provider.hpp>
+#include <utility/system_io/default_system_io.hpp>
 
 #include <guillaume/application.hpp>
 #include <guillaume/scene.hpp>
@@ -42,7 +46,8 @@ class MyScene : public guillaume::Scene {
 };
 
 int main() {
-    auto resources = std::make_shared<utility::RessourceProvider>(...);
+    utility::DefaultSystemIO systemIo;
+    auto resources = std::make_shared<utility::RessourceProvider>(systemIo);
     guillaume::Application<MyScene> app(resources,
                                         std::make_unique<MyEngine>());
     return app.run();

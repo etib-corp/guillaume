@@ -20,23 +20,26 @@
  SOFTWARE.
  */
 
-#include "guillaume/event_handler.hpp"
+#pragma once
 
-namespace guillaume
+#include <gtest/gtest.h>
+
+#include <guillaume/components/borders.hpp>
+
+namespace guillaume::components::tests
 {
 
-	EventHandler::EventHandler(void)
+	class TestBorders: public ::testing::Test
 	{
-	}
+		protected:
+		TestBorders(void)			= default;
+		~TestBorders(void) override = default;
+		void SetUp(void) override
+		{
+		}
+		void TearDown(void) override
+		{
+		}
+	};
 
-	EventHandler::Handler &EventHandler::getEventCallback(void)
-	{
-		return _callback;
-	}
-
-	void EventHandler::setEventCallback(const Handler &callback)
-	{
-		_callback = callback;
-	}
-
-}	 // namespace guillaume
+}	 // namespace guillaume::components::tests

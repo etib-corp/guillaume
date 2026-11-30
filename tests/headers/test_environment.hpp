@@ -20,11 +20,41 @@
  SOFTWARE.
  */
 
-#include "guillaume/component_registry.hpp"
+#pragma once
 
-namespace guillaume
+#include <filesystem>
+
+#include <gtest/gtest.h>
+
+namespace guillaume::tests
 {
-	ComponentRegistry::ComponentRegistry(void)
+
+	/**
+	 * @brief Keeps the whole test program away from the per-user data
+	 * directory of the person running it.
+	 *
+	 * A LocalStorage built without a path (the one of every SceneManager,
+	 * hence of every Application) opens a file under that directory. Before
+	 * the first test, the environment variables it is worked out from are
+	 * pointed at a temporary directory of this process, which is deleted
+	 * after the last test.
+	 */
+	class TestEnvironment: public ::testing::Environment
 	{
-	}
-}	 // namespace guillaume
+		public:
+		/**
+		 * @brief Get the temporary directory that stands for the per-user
+		 * data directory while the tests run.
+		 * @return The directory; empty before SetUp().
+		 */
+		static const std::filesystem::path &getDataDirectory(void);
+
+		void SetUp(void) override;
+		void TearDown(void) override;
+
+		private:
+		static std::filesystem::path
+			_dataDirectory;	   ///< Stand-in for the per-user data directory
+	};
+
+}	 // namespace guillaume::tests

@@ -30,8 +30,8 @@
 namespace guillaume::entities
 {
 
-	Text::Text::Builder::Builder(ecs::ComponentRegistry &componentRegistry,
-								 ecs::EntityRegistry &entityRegistry)
+	Text::Builder::Builder(ecs::ComponentRegistry &componentRegistry,
+						   ecs::EntityRegistry &entityRegistry)
 		: EntityBuilderBase<Text>(componentRegistry, entityRegistry)
 	{
 		reset();
@@ -100,7 +100,7 @@ namespace guillaume::entities
 
 	Text::Text(ecs::ComponentRegistry &registry, const std::string &content,
 			   const float &fontSize, const utility::graphic::Color32Bit &color)
-		: Text(registry, content, theme::TypeRole::Default, color, fontSize)
+		: Text(registry, content, theme::TypeRole::BodyMedium, color, fontSize)
 	{
 	}
 

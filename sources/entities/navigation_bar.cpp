@@ -105,7 +105,6 @@ namespace guillaume::entities
 	{
 		_config	 = SurfaceConfig();
 		_variant = Variant::WithLabels;
-		_destinations.clear();
 		_specs.clear();
 		_onIndexChange = {};
 
@@ -137,7 +136,6 @@ namespace guillaume::entities
 		const std::string &iconGlyph, const std::string &label,
 		const std::string &focusedIconGlyph, const std::string &badge)
 	{
-		_destinations.emplace_back(iconGlyph, label);
 		_specs.push_back(
 			Destination { iconGlyph, label, focusedIconGlyph, badge });
 		return *this;
@@ -262,10 +260,13 @@ namespace guillaume::entities
 		getComponentRegistry()
 			.getComponent<components::NavigationBar>(getIdentifier())
 			.addDestination(destination);
+		// The selection is kept; the first destination of an empty bar
+		// becomes the selected one.
+		const std::size_t selected = getSelectedIndex();
 		// A new destination needs its child entity.
 		buildDestinations();
 		systems::NavigationBar::select(getComponentRegistry(), getIdentifier(),
-									   0);
+									   selected);
 		systems::NavigationBar::apply(getComponentRegistry(), getIdentifier());
 		return *this;
 	}
@@ -285,8 +286,8 @@ namespace guillaume::entities
 		// destination entity can build.
 		const auto &destinations = bar.getDestinationEntities();
 		const auto destination	 = index < destinations.size()
-			? getEntity<BarDestination>(destinations[index])
-			: nullptr;
+			  ? getEntity<BarDestination>(destinations[index])
+			  : nullptr;
 		if (destination != nullptr) {
 			destination->setBadge(badge);
 		}

@@ -24,16 +24,23 @@
 
 #include <gtest/gtest.h>
 
-#include <guillaume/component_registry.hpp>
+#include <guillaume/components/divider.hpp>
+#include <guillaume/components/ellipse.hpp>
+#include <guillaume/components/hand_pinch_interaction.hpp>
+#include <guillaume/components/hand_poke_interaction.hpp>
+#include <guillaume/components/navigation_bar.hpp>
+#include <guillaume/components/navigation_drawer.hpp>
+#include <guillaume/components/scrollable.hpp>
+#include <guillaume/components/text.hpp>
 
 namespace guillaume::components::tests
 {
 
-	class TestComponentRegistry: public ::testing::Test
+	class TestChangedFlags: public ::testing::Test
 	{
 		protected:
-		TestComponentRegistry(void)			  = default;
-		~TestComponentRegistry(void) override = default;
+		TestChangedFlags(void)			 = default;
+		~TestChangedFlags(void) override = default;
 		void SetUp(void) override
 		{
 		}

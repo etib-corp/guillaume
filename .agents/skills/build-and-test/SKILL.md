@@ -15,8 +15,9 @@ ctest --test-dir build --output-on-failure
   Everything else is vendored under `third_party/`.
 - The library and its tests need no engine, window or GPU.
 - Run one group with `ctest --test-dir build -R <Name> --output-on-failure`.
-- The tests create `.guillaume-local-storage.db` in the working directory. It
-  is ignored by Git; do not commit it.
+- The tests keep their storage files in the temporary directory:
+  `tests/sources/test_environment.cpp` points the per-user data directory
+  there, so a default `LocalStorage` never touches the real one.
 - `-DBUILD_EXAMPLES=ON` also builds the examples. The evan example needs the
   Vulkan SDK and fetches evan; see the `run-gallery` skill.
 - `tests/package_consumer/` is expected to fail until `find_package` works
@@ -28,8 +29,14 @@ ctest --test-dir build --output-on-failure
 ./scripts/run-clang-format.sh
 ```
 
-Use the clang-format version CI installs (`.github/workflows/format.yml`):
-another version formats differently.
+It formats `*.cpp`, `*.hpp` and `*.tpp`, and skips hidden directories,
+`build/`, `cmake_build/` and `third_party/`.
+
+The script requires clang-format 21, the major version CI installs; another
+version formats differently. The version is pinned in
+`scripts/clang-format-version.sh`. If clang-format is not on `PATH`, set
+`CLANG_FORMAT=/path/to/clang-format`. `CLANG_FORMAT_ALLOW_VERSION_MISMATCH=1`
+runs with another version, but CI may then reject the result.
 
 ## Report
 
