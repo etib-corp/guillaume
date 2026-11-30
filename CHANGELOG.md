@@ -9,6 +9,8 @@ Versions follow the calendar scheme described in
 
 ## [Unreleased]
 
+## [2026.6.2] - 2026-11-30
+
 ### Added
 
 - `LocalStorage::userDataDirectory()` works out the per-user data directory
