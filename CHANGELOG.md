@@ -33,6 +33,8 @@ Versions follow the calendar scheme described in
   was silent and a failed read looked like a missing item.
 - `LocalStorage::getItem()` no longer keeps a read lock on the file after it
   found an item, which made another connection's write time out.
+- `Storage::getItemAs` returns no value for empty floating-point text. A
+  stored `"0"` still reads as 0.
 
 ## [2026.6.1] - 2026-11-14
 
