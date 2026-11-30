@@ -3,7 +3,9 @@ set(TEST_HEADERS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/headers")
 
 # Explicit test source list (no file(GLOB)) for reproducible builds.
 set(TEST_SOURCES
+    sources/components/test_borders.cpp
     sources/components/test_bound.cpp
+    sources/components/test_changed_flags.cpp
     sources/components/test_focus.cpp
     sources/components/test_hierarchy.cpp
     sources/components/test_mesh_fit.cpp
@@ -53,6 +55,7 @@ set(TEST_SOURCES
     sources/entities/test_icon_button.cpp
     sources/event/test_event_bus.cpp
     sources/event/test_event_handler.cpp
+    sources/event/test_event_manager.cpp
     sources/event/test_event_subscriber.cpp
     sources/systems/test_app_bar.cpp
     sources/systems/test_badge.cpp
@@ -89,6 +92,7 @@ set(TEST_SOURCES
     sources/systems/test_surface_render.cpp
     sources/systems/test_surface_tone.cpp
     sources/systems/test_interaction.cpp
+    sources/systems/test_input_events.cpp
     sources/systems/test_overlay.cpp
     sources/systems/test_keyboard_control.cpp
     sources/systems/test_measure_text.cpp
@@ -101,7 +105,8 @@ set(TEST_SOURCES
     sources/test_frame_loop.cpp
     sources/test_ecs.cpp
     sources/test_engine.cpp
-    sources/test_metadata.cpp
+    sources/test_environment.cpp
+    sources/test_scene.cpp
     sources/test_storage.cpp
     sources/test_theme.cpp
 )

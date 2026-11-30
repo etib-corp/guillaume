@@ -19,7 +19,10 @@
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  SOFTWARE.
  */
+#include "guillaume/components/clip.hpp"
 #include "guillaume/components/hierarchy.hpp"
+#include "guillaume/components/layout.hpp"
+#include "guillaume/components/transform.hpp"
 #include "test_frame_loop.hpp"
 
 #include <guillaume/entities/app_bar.hpp>
@@ -51,6 +54,9 @@
 #include <guillaume/entities/text_field.hpp>
 #include <guillaume/entities/tooltip.hpp>
 #include <guillaume/entities/view.hpp>
+
+#include <utility/event/mouse_button_event.hpp>
+#include <utility/graphic/pose.hpp>
 
 namespace guillaume::tests
 {
@@ -157,6 +163,33 @@ namespace guillaume::tests
 		EXPECT_GT(_engine.removeObjectCallCount, removedBefore);
 	}
 
+	TEST_F(TestFrameLoop, ClipReadsTheLayoutOfTheSameFrame)
+	{
+		auto parent = build<entities::View>();
+		auto child	= build<entities::View>();
+		_registry.getComponent<components::Transform>(parent->getIdentifier())
+			.setPose(utility::graphic::PoseF(
+				utility::graphic::PositionF(100.0f, 200.0f, 0.0f),
+				utility::graphic::OrientationF()));
+		_registry.getComponent<components::Layout>(parent->getIdentifier())
+			.setPadding(16.0f)
+			.setChildren({ child->getIdentifier() });
+		_registry.addComponent<components::Clip>(child->getIdentifier());
+		child->setSignature(
+			child->getSignature()
+			| ecs::Entity::getSignatureFromTypes<components::Clip>());
+
+		runPhases();
+
+		// systems::Layout placed the child at the padding of its parent in
+		// this frame, and systems::Clip resolved its rectangle from there.
+		const auto &rect =
+			_registry.getComponent<components::Clip>(child->getIdentifier())
+				.getRect();
+		EXPECT_FLOAT_EQ(rect.x, 116.0f);
+		EXPECT_FLOAT_EQ(rect.y, 184.0f);
+	}
+
 	TEST_F(TestFrameLoop, WidgetsWithContentSettleToo)
 	{
 		auto button = build<entities::Button>();
@@ -191,6 +224,61 @@ namespace guillaume::tests
 		EXPECT_TRUE(changedEntities().empty())
 			<< changedEntities().size()
 			<< " entities still change on every frame";
+	}
+
+	TEST_F(TestFrameLoop, AMousePressOutsideADialogDismissesItOnce)
+	{
+		// An 800 x 600 view, 500 units in front of the plane of the
+		// widgets: the center of the viewport looks at the origin, which is
+		// the top-left corner of the dialog.
+		_engine.view.setViewportSize(
+			utility::math::Vector2F({ 800.0f, 600.0f }));
+		_engine.view.setPerspective(1.0f, 800.0f / 600.0f);
+		_engine.view.setPose(utility::graphic::PoseF(
+			utility::graphic::PositionF(0.0f, 0.0f, 500.0f),
+			utility::graphic::OrientationF()));
+
+		const auto press = [this](float x, float y) {
+			auto event = std::make_shared<utility::event::MouseButtonEvent>();
+
+			event->setPosition(utility::math::Vector2F({ x, y }))
+				.setButton(utility::event::MouseButtonEvent::Button::Left)
+				.setPressed(true);
+			_eventBus.publish(event);
+		};
+
+		auto dialog	   = build<entities::Dialog>();
+		int dismissals = 0;
+		dialog->setOnDismiss([&dismissals]() {
+			++dismissals;
+		});
+		dialog->show();
+		runFrame();
+
+		// Just right of and below the top-left corner: inside the dialog.
+		press(420.0f, 320.0f);
+		runFrame();
+		EXPECT_TRUE(dialog->isVisible());
+		EXPECT_EQ(dismissals, 0);
+
+		// The top-left corner of the viewport: outside the dialog.
+		press(10.0f, 10.0f);
+		runFrame();
+		EXPECT_FALSE(dialog->isVisible());
+		EXPECT_EQ(dismissals, 1);
+
+		// The press is not applied again to the reopened dialog.
+		dialog->show();
+		runFrame();
+		runFrame();
+		EXPECT_TRUE(dialog->isVisible());
+		EXPECT_EQ(dismissals, 1);
+
+		// Hiding it by hand reports nothing.
+		dialog->hide();
+		runFrame();
+		runFrame();
+		EXPECT_EQ(dismissals, 1);
 	}
 
 }	 // namespace guillaume::tests

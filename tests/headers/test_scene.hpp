@@ -24,16 +24,16 @@
 
 #include <gtest/gtest.h>
 
-#include <guillaume/metadata.hpp>
+#include <guillaume/scene.hpp>
 
 namespace guillaume::tests
 {
 
-	class TestMetadata: public ::testing::Test
+	class TestScene: public ::testing::Test
 	{
 		protected:
-		TestMetadata(void)			 = default;
-		~TestMetadata(void) override = default;
+		TestScene(void)			  = default;
+		~TestScene(void) override = default;
 		void SetUp(void) override
 		{
 		}

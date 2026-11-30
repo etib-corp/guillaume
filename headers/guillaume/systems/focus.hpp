@@ -48,11 +48,9 @@ namespace guillaume::systems
 	/**
 	 * @brief Decides which single entity has the keyboard focus.
 	 *
-	 * Runs in the Event phase on entities that have a components::Focus,
-	 * Transform, Bound, MouseButtonInteraction, HandButtonInteraction,
-	 * HandPinchInteraction and HandPokeInteraction (all seven are required;
-	 * interaction::makeInteractive alone does not add the pinch and poke
-	 * ones).
+	 * Runs in the Event phase on entities that have a components::Focus, a
+	 * Transform and a Bound. The interaction components read below are
+	 * optional: an entity is pressed through the ones it has.
 	 *
 	 * Focus moves in two ways:
 	 * - **Press**: an entity takes the focus while its left mouse button,
@@ -70,8 +68,12 @@ namespace guillaume::systems
 	 * focus to an entity, again once no entity is focused. A disabled
 	 * entity cannot take the focus and loses it when visited.
 	 *
-	 * @note The system remembers one focused entity across frames and
-	 * scenes; it is not reset when the active scene changes.
+	 * @note The system remembers one focused entity across frames, within
+	 * one scene. When the component registry bound to the system changes
+	 * (the active scene changed), the focused and last focused entities are
+	 * forgotten without calling any handler: their identifiers belong to
+	 * the previous scene. The focused flags that scene's components hold
+	 * are left as they are.
 	 * @note setFocus(), clearFocus() and traverse() read components through
 	 * the registry bound to the system. Outside the frame loop, call
 	 * ecs::System::bindComponentRegistry first; without it the flags and
@@ -82,11 +84,8 @@ namespace guillaume::systems
 	 * @see systems::FocusRingRender
 	 */
 	class Focus:
-		public ecs::SystemFiller<
-			components::Focus, components::Transform, components::Bound,
-			components::MouseButtonInteraction,
-			components::HandButtonInteraction, components::HandPinchInteraction,
-			components::HandPokeInteraction>,
+		public ecs::SystemFiller<components::Focus, components::Transform,
+								 components::Bound>,
 		public event::EventManager<utility::event::KeyboardEvent>
 	{
 		private:
@@ -101,6 +100,10 @@ namespace guillaume::systems
 			_focusables;	///< Focusable entities met this frame, in visit
 							///< order, each with its accessibility focus
 							///< order (0 when it has none)
+		const ecs::ComponentRegistry *_lastRegistry {
+			nullptr
+		};	  ///< Registry the remembered entities belong to; nullptr
+			  ///< before the first prepare()
 
 		/**
 		 * @brief Whether Tab traversal may stop on an entity.
@@ -136,8 +139,8 @@ namespace guillaume::systems
 		 * When another entity held the focus, it becomes the last focused
 		 * entity, its focus-lost handler is called and its focused flags are
 		 * cleared. The focused flags of the new entity are then set and its
-		 * focus-gained handler is called; that handler is called on every
-		 * call, also when the entity already held the focus.
+		 * focus-gained handler is called. Nothing happens, and no handler is
+		 * called, when the entity already holds the focus.
 		 * @param entityIdentifier The entity to focus. It is not checked
 		 * for being focusable or enabled.
 		 */
@@ -189,6 +192,11 @@ namespace guillaume::systems
 		/**
 		 * @brief Empty the list of focusable entities and take the next
 		 * pending keyboard event, once per frame.
+		 *
+		 * Also forgets the focused and last focused entities when the bound
+		 * component registry is not the one of the previous frame, that is,
+		 * when the scene changed. A component registry must be bound (the
+		 * frame loop binds it).
 		 */
 		void prepare(void) override;
 
