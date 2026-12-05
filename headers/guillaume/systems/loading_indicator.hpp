@@ -39,8 +39,9 @@ namespace guillaume::systems
 	 * - **Reads**: components::LoadingIndicator (variant, size, color
 	 *   override, loop progress, opacity, the identifier of the animated
 	 *   child) and the active theme.
-	 * - **Writes** on the widget: components::Layout (fixed size),
-	 *   components::Borders and a transparent components::Color.
+	 * - **Writes** on the widget every pass: components::Layout (fixed
+	 *   size, zero padding and spacing), components::Borders (corner
+	 *   radius) and a transparent components::Color.
 	 * - **Writes** on the animated child: its Color (faded by the opacity),
 	 *   its Transform and Bound, and either the thickness and angles of its
 	 *   components::Arc or the radius of its components::Borders.
