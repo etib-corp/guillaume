@@ -48,6 +48,14 @@ namespace guillaume::systems
 	 * component is called. systems::HandSqueeze, HandThumbRest,
 	 * HandThumbStick and HandTrigger use the base as is.
 	 *
+	 * Each event is a one-shot sample for that frame: HandPinchEvent and
+	 * HandPokeEvent in particular carry no pressed or released state, only
+	 * the hand pose. The handler is therefore called on every event that
+	 * hits, not only when the engagement starts; a handler that wants
+	 * start-only behaviour does the edge detection itself, from the
+	 * interaction component and its own previous state, or waits for a
+	 * future stateful event type. A frame without event calls no handler.
+	 *
 	 * @code
 	 * class HandSqueeze:
 	 * 	public HandEventSystem<components::HandSqueezeInteraction,
@@ -101,8 +109,9 @@ namespace guillaume::systems
 		 * ray hits it: copy the state of the event into the interaction
 		 * component and call its event handler.
 		 *
-		 * Nothing happens on a frame without event, or for an entity the
-		 * ray misses.
+		 * The handler runs for every hit sample, not only on a transition
+		 * of the interaction. Nothing happens on a frame without event, or
+		 * for an entity the ray misses.
 		 * @param entityIdentifier The entity holding the interaction
 		 * component.
 		 */
@@ -131,11 +140,15 @@ namespace guillaume::systems
 	 * For each visited entity, a ray is cast from the hand position of the
 	 * current event along the forward axis of the hand pose and tested
 	 * against the rectangle of the entity, grown by its accessibility
-	 * margin (a disabled entity is never hit). The result is stored on the
-	 * interaction component through setEngaged(), and on a hit the
-	 * component's event handler is called. A gesture event counts for the
-	 * frame it is taken in: on a frame without event, setEngaged() is
-	 * called with false for every visited entity.
+	 * margin (a disabled entity is never hit). The result of that test for
+	 * this frame is stored on the interaction component through
+	 * setEngaged(), and on a hit the component's event handler is called.
+	 * Each event is a one-shot sample for that frame: setEngaged() reflects
+	 * only this frame, and is called with false for every visited entity on
+	 * a frame without event. The handler is called on every hit sample, not
+	 * only when the engagement starts; start-only edge detection belongs to
+	 * the callback, which can compare the current sample with its own
+	 * previous state, or to a future stateful event.
 	 *
 	 * systems::HandPinch and systems::HandPoke derive from it and only say
 	 * which flag setEngaged() writes.
@@ -157,7 +170,7 @@ namespace guillaume::systems
 		 * @brief Test the hand ray of the event of this frame against one
 		 * entity, store the result with setEngaged() and call the event
 		 * handler of the interaction component on a hit. Without event this
-		 * frame, the entity is disengaged.
+		 * frame, the entity is disengaged and no handler is called.
 		 * @param entityIdentifier The entity holding the interaction
 		 * component.
 		 */
@@ -166,7 +179,8 @@ namespace guillaume::systems
 		protected:
 		/**
 		 * @brief Write the result of the hit test on the interaction
-		 * component. Called for every visited entity, hit or not.
+		 * component. Called for every visited entity, hit or not, so the
+		 * flag describes this frame only.
 		 * @param interaction The interaction component of the entity.
 		 * @param engaged True when the hand ray of the event of this frame
 		 * hits the entity; false when it misses or no event arrived.

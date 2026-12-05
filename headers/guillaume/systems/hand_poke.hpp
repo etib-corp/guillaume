@@ -40,7 +40,14 @@ namespace guillaume::systems
 	 * class only says that the result is written to the poking flag of the
 	 * component. An entity is therefore poked on the frames that bring a
 	 * poke event whose hand ray hits it, and its event handler is called on
-	 * each of them; a frame without poke event clears the flag.
+	 * each of them; a frame without poke event clears the flag and calls no
+	 * handler.
+	 *
+	 * Each poke event is a one-shot sample for that frame: HandPokeEvent
+	 * carries no pressed or released state. The handler therefore runs on
+	 * every hit sample, not only when a poke starts. Start-only edge
+	 * detection belongs to the callback, from isPoke() and the previous
+	 * state it keeps, or to a future stateful event.
 	 *
 	 * systems::Focus and systems::StyleState read the flag later in the
 	 * same phase: a poke focuses an entity and shows it pressed.
@@ -69,8 +76,8 @@ namespace guillaume::systems
 		/**
 		 * @brief Write the poking flag of the interaction component.
 		 * @param interaction The poke interaction component of the entity.
-		 * @param engaged True when the hand ray of the current poke event
-		 * hits the entity.
+		 * @param engaged True when the hand ray of the poke event of this
+		 * frame hits the entity; false when it misses or no event arrived.
 		 */
 		void setEngaged(components::HandPokeInteraction &interaction,
 						bool engaged) override;

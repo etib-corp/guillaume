@@ -38,16 +38,21 @@ namespace guillaume::components
 	 * called when the ray hits. systems::Focus reads the flag to give the
 	 * focus to the entity and systems::StyleState reads it as "pressed".
 	 *
-	 * The handler runs for every poke event that hits the entity, not only
-	 * for the first one. The flag only changes in a frame that received a
-	 * poke event.
+	 * The handler runs for every poke sample that hits the entity, not only
+	 * for the first one. Each event is a one-shot sample for that frame;
+	 * HandPokeEvent carries no pressed or released state. The flag reflects
+	 * only the frame of the last sample: systems::HandPoke writes it on
+	 * every frame and clears it on a frame without poke event. Start-only
+	 * edge detection belongs to the callback, which can compare the current
+	 * sample with the previous state it keeps, or to a future stateful
+	 * event.
 	 *
 	 * @see systems::HandPoke, Interaction, HandPinchInteraction
 	 */
 	class HandPokeInteraction: public Interaction<utility::event::HandPokeEvent>
 	{
 		private:
-		bool _isPoking { false };	 ///< Last poke event hit the entity
+		bool _isPoking { false };	 ///< Whether the last poke sample hit
 
 		public:
 		/**
@@ -62,7 +67,8 @@ namespace guillaume::components
 
 		/**
 		 * @brief Check whether a hand pokes the entity.
-		 * @return True when the ray of the last poke event hit the entity.
+		 * @return True when the ray of the poke event of the last frame hit
+		 * the entity.
 		 */
 		bool isPoke(void) const;
 
@@ -72,7 +78,8 @@ namespace guillaume::components
 		 * Called by systems::HandPoke; it calls no handler. Marks the
 		 * component changed only when the flag differs.
 		 *
-		 * @param poking True when the ray of the poke event hits the entity.
+		 * @param poking True when the ray of the poke event of this frame
+		 * hits the entity; false when it misses or no event arrived.
 		 */
 		void setPoking(bool poking);
 	};
