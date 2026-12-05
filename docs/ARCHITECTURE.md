@@ -88,7 +88,31 @@ Guillaume stores state the ECS way and composes UI the widget way:
 
 Every widget of the library follows this shape. A system can be driven on a
 bare identifier with the right components, which is how the system tests
-under `tests/sources/systems/` work.
+under `tests/sources/systems/` work: they add components to a registry and
+call the system's static function, with no widget object in sight. The ECS
+therefore never depends on the widget classes.
+
+### Widget classes are stateless facades
+
+A widget class such as `entities::Button` or `entities::NavigationDrawer` is
+a stateless convenience facade over components and systems, not a state
+owner. It holds no field and no rule:
+
+- **Components hold the state.** A widget's configuration lives in a
+  `components::X` type; interaction flags, `Transform`, `Color`, `Layout` and
+  `Bound` are the rest of it.
+- **Systems hold the rules.** `systems::X` reads and writes components each
+  frame, and its static `apply(registry, identifier)` gives the same result
+  when called from a facade, a test, or any other code that has an
+  identifier.
+- **The class only builds and forwards.** Its `create()` builds the child
+  entities, and each setter writes a component and calls the system's
+  static function so the change is visible immediately.
+
+A free-function rewrite of the widget classes is not planned. The stateless
+design already works, so turning the classes into builder functions would
+break the public API and every example for no behavioural gain. Revisit the
+question only as part of a deliberate major API redesign.
 
 ### Widget shape and how to add one
 
@@ -98,12 +122,12 @@ under `tests/sources/systems/` work.
 |---|---|---|
 | `components::Divider` | `components/divider.hpp` | Every piece of state: variant, length, thickness, inset, color, origin pose. |
 | `systems::Divider` | `systems/divider.hpp` | Every rule: it turns the configuration into `Transform`, `Bound`, `Line` and `Color`, each frame in the Measure phase. |
-| `entities::Divider` | `entities/divider.hpp` | No fields and no `update()`. A facade whose setters write the component, kept so existing code compiles. |
+| `entities::Divider` | `entities/divider.hpp` | No fields and no `update()`. A facade whose setters write the component. |
 
 `systems/test_divider.cpp` drives the system on a bare identifier with five
 components and no `entities::Divider` object at all.
 
-To write a widget (this is also how the existing ones were migrated):
+To write a widget (this is the order the existing widgets follow):
 
 1. Move each member field of the entity class into a `components::X`
    configuration component. Setters compare before writing and call
@@ -146,13 +170,13 @@ children and input. On top of the recipe above:
 
 The button family shows how a class hierarchy with virtual hooks maps to
 components: `components::Button` + `systems::Button` carry what `ButtonBase`
-shared (input, toggle, callbacks), and each subclass became a variant
-component and system (`CommonButton`, `IconButton`, `FloatingActionButton`,
+shares (input, toggle, callbacks), and each subclass is a variant component
+and system (`CommonButton`, `IconButton`, `FloatingActionButton`,
 `ExtendedFloatingActionButton`). The variant system registers its static
-`apply` in `components::Button` as the restyle function, which replaces the
-virtual `applyStyleState()` / `applyGeometry()` calls.
+`apply` in `components::Button` as the restyle function, so no virtual style
+hook is needed.
 
-What remains of the entity classes:
+The facade itself is small:
 
 - A static `create()` and a private `build()`, only to create child entities
   (that needs `shared_from_this()`, and a system cannot create entities).
@@ -167,14 +191,11 @@ their components and unlinks them from `components::Hierarchy`.
 phases on a mock engine and checks that each one settles: after a few frames,
 a frame marks no component as changed.
 
-The next step, when wanted, is to turn the entity classes into plain builder
-functions.
-
 ## Patterns Used
 
 | Pattern | Where | Role |
 |---|---|---|
-| Facade | `Application` | One entry point over engine, scenes, events and systems. |
+| Facade | `Application`, `entities::X` | One entry point over a subsystem; a widget class forwards configuration to components and systems without holding state. |
 | Bridge | `utility::Engine` | Platform rendering and input behind an interface the consumer implements. |
 | State | `Scene` + `SceneManager` | One active scene; every switch goes through `onExit()` / `onEnter()`. |
 | Observer | `event::EventBus`, `event::EventSubscriber` | Engine events fan out to subscribed systems. |
