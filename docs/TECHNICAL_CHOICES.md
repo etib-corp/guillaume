@@ -19,3 +19,10 @@ its implementation files under `sources`.
 
 The framework favors a compact native API over framework-specific abstractions,
 which keeps it suitable for desktop and XR UIs.
+
+Widget entity classes (`entities::Button`, `entities::Checkbox`, …) remain
+stateless facades over their components and systems instead of becoming free
+builder functions: systems own the rules and run on identifiers, so the ECS
+does not need them, but they keep the public API and the examples readable. The
+trade-off is a less strict "an entity is only an identifier" API; removing them
+belongs to a deliberate major API redesign, not to the ECS.
