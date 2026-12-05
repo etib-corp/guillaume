@@ -220,6 +220,19 @@ namespace guillaume::entities
 	 * 					   components::Checkbox>
 	 * @endcode
 	 *
+	 * A surface records the identifiers of its children and parents them,
+	 * but it does not own them. setChildren() calls
+	 * `ecs::Entity::setParent()` on each child and stores the identifier in
+	 * the Layout component; getChildren() reads those identifiers back.
+	 * Ownership belongs to the entity registry tree: a child stays alive,
+	 * is removed with its scene and is reached by the per-frame traversal
+	 * only because an `ecs::EntityRegistry` owns it, directly or through an
+	 * `ecs::ParentEntity`. A surface is itself a ParentEntity and can own
+	 * the children registered into it, but setChildren() never registers
+	 * anything: a `std::shared_ptr` kept here would give the same entity a
+	 * second owner. External code that attaches a bare entity must keep it
+	 * in a registry; the builders do that.
+	 *
 	 * Watch out for:
 	 * - Only the children given to setChildren() are arranged. A child
 	 *   attached with `ecs::Entity::setParent()` alone keeps the position

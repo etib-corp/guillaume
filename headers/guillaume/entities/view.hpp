@@ -76,6 +76,19 @@ namespace guillaume::entities
 	 * row->setEntities({ name });
 	 * @endcode
 	 *
+	 * A view records the identifiers of its children and parents them, but
+	 * it does not own the entities given to setEntities(). Each one is
+	 * attached with `ecs::Entity::setParent()` and its identifier stored in
+	 * the Layout component; getChildren() reads those identifiers back.
+	 * Ownership belongs to the entity registry tree: an entity stays alive,
+	 * is removed with its scene and is reached by the per-frame traversal
+	 * only because an `ecs::EntityRegistry` owns it, directly or through an
+	 * `ecs::ParentEntity`. The view is such a registry itself, so it can
+	 * own the widgets whose builder registers into it, but setEntities()
+	 * never registers anything: a second `std::shared_ptr` kept here would
+	 * give the same entity two owners. External code that attaches a bare
+	 * entity must keep it in a registry; the builders do that.
+	 *
 	 * `View::create(registry, pose, color, borderRadius, axis,
 	 * mainAxisAlignment, crossAxisAlignment, spacing, padding,
 	 * hasFixedWidth, fixedWidth, hasFixedHeight, fixedHeight, entities)`
