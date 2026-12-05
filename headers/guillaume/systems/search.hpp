@@ -54,8 +54,10 @@ namespace guillaume::systems
 	 * The row holds, in order: the leading icon; the query child once
 	 * something is typed, otherwise the placeholder; the loading icon while
 	 * loading, otherwise the clear icon; and the trailing icon while it has
-	 * a glyph. The clear icon keeps its place in an empty field: it is
-	 * painted transparent and disabled.
+	 * a glyph. An empty trailing glyph keeps its child but takes it out of
+	 * the row, paints it transparent and disables it; a non-empty glyph
+	 * brings it back. The clear icon, in contrast, keeps its place in an
+	 * empty field: it is painted transparent and disabled.
 	 *
 	 * The query child is what the user types in. As soon as it exists, its
 	 * components::Text is the source of the query, and the copy in

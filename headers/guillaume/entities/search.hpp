@@ -85,6 +85,10 @@ namespace guillaume::entities
 	 * - The placeholder shows while the query is empty. The clear button
 	 *   works while the query is not empty; the loading glyph replaces it
 	 *   while isLoading() is true.
+	 * - An empty trailing glyph means no trailing icon:
+	 *   setTrailingIcon("") keeps its child but takes it out of the
+	 *   layout, paints it transparent and disables it; a non-empty glyph
+	 *   brings it back.
 	 * - The user edits the query child directly: read the query with
 	 *   getText(). The widget has no handler called when the query
 	 *   changes; setText() calls no handler either.
@@ -295,12 +299,14 @@ namespace guillaume::entities
 
 		/**
 		 * @brief Set or hide the trailing icon (Paper `right` and
-		 * `traileringIcon`).
+		 * `trailingIcon`).
 		 *
 		 * Builds the trailing icon child the first time the glyph is not
-		 * empty, then restyles at once.
+		 * empty, then restyles at once. An empty glyph means no trailing
+		 * icon: the child leaves the layout, is painted transparent and
+		 * stops accepting input. A non-empty glyph brings it back.
 		 * @param iconGlyph The glyph name of the icon; an empty string
-		 * hides the icon and disables its presses.
+		 * hides the icon.
 		 * @param onPress Called when the user presses the trailing icon;
 		 * it replaces the previous handler, even when left empty.
 		 * @return This search field, for chaining.
