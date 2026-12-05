@@ -437,10 +437,11 @@ namespace guillaume::entities
 		 *
 		 * Each entity is parented to the view and its identifier recorded,
 		 * in order, as a layout child in `components::Layout`; the children
-		 * are arranged at once. The view keeps no pointer to the entities:
-		 * each must be owned by an entity registry. An entity of the
-		 * previous list that is left out of the new one stays parented to
-		 * the view but is not arranged.
+		 * are arranged at once. The view only parents the entities and
+		 * records their identifiers: it keeps no pointer to them, so each
+		 * must be owned by an entity registry, the view itself or another
+		 * one. An entity of the previous list that is left out of the new
+		 * one stays parented to the view but is not arranged.
 		 * @param entities The entities to arrange, in layout order. Null
 		 * entries are skipped.
 		 * @return Reference to this view for chaining.
