@@ -48,7 +48,9 @@ namespace guillaume::entities
 		 * @brief Container of one menu item.
 		 *
 		 * A bare layout surface without state or behaviour: systems::Menu
-		 * sizes, colors and arranges it through its components.
+		 * sizes, colors and arranges it through its components. It is
+		 * private to this file and deliberately not an entities::View: row
+		 * entities are an implementation detail of entities::Menu.
 		 */
 		class MenuRow final:
 			public ecs::ParentEntityFiller<
