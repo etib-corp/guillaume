@@ -92,6 +92,9 @@ namespace guillaume::entities
 	 * - systems::Overlay counts down every visible overlay, so a snackbar
 	 *   under a dialog still times out, but only applies Escape to the
 	 *   topmost one.
+	 * - setMessage() creates the message child on first use and calls the
+	 *   system's apply() before returning, so the child exists and is laid
+	 *   out at once; later calls reuse it.
 	 * - The action label is fixed at creation.
 	 *
 	 * @see components::Snackbar, systems::Snackbar, systems::Overlay

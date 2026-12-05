@@ -87,8 +87,9 @@ namespace guillaume::entities
 	 *   before composing; a card without a fixed width gives its cover no
 	 *   size.
 	 * - The first call that gives a section a non-empty value creates its
-	 *   entities; later calls only change their text. A subtitle shows
-	 *   only if the first non-empty title came with one.
+	 *   entities and calls the system's apply(), so they exist and are laid
+	 *   out when the setter returns; later calls only change their text. A
+	 *   non-empty subtitle given later creates its text child then.
 	 * - The card owns its cover, title section, content text and actions
 	 *   row; the actions row owns the buttons.
 	 * - A card reacts to input only after setOnPress(), and cannot be made

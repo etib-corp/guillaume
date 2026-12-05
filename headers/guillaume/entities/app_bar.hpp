@@ -85,6 +85,9 @@ namespace guillaume::entities
 	 * - The navigation action and the trailing actions are chosen at
 	 *   creation; the class has no setter for them. The navigation button
 	 *   exists only when a navigation icon is set.
+	 * - setTitle() creates the title child on first use and calls the
+	 *   system's apply() before returning, so the child exists and is laid
+	 *   out at once; later calls reuse it.
 	 *
 	 * @see components::AppBar, systems::AppBar, IconButton
 	 */

@@ -91,9 +91,10 @@ namespace guillaume::entities
 	 *   defaults); the row heights follow their content. The list's layout,
 	 *   color and corners are overwritten each frame.
 	 * - The list is the entity registry that owns its rows. setItems()
-	 *   removes every row and builds new ones: identifiers returned before
-	 *   by getItemIdentifier(), getChildIdentifier() and
-	 *   getContentIdentifier() are then invalid.
+	 *   removes every row, builds the new ones and calls the system's
+	 *   apply() before returning, so they exist and are laid out at once.
+	 *   Identifiers returned before by getItemIdentifier(),
+	 *   getChildIdentifier() and getContentIdentifier() are then invalid.
 	 * - setExpanded() does not call the press handler of the entry.
 	 *
 	 * @see components::List, systems::List, View
