@@ -400,7 +400,11 @@ namespace guillaume::components
 		Card &addAction(Action action);
 
 		/**
-		 * @brief Get the entities of the action buttons.
+		 * @brief Get the identifiers of the action buttons.
+		 *
+		 * This is the identity-level accessor: it hands back the recorded
+		 * identifiers as they are, without resolving them to entities.
+		 * entities::Card::getActions() builds the buttons from them.
 		 * @return Their identifiers, in action order.
 		 */
 		const Identifiers &getActionButtons(void) const noexcept;
