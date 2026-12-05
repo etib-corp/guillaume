@@ -97,12 +97,17 @@ namespace guillaume::components
 		};
 
 		/**
-		 * @brief Identifiers of the entities built for one item.
+		 * @brief Identifiers of the internal row entities built for one
+		 * item.
+		 *
+		 * The row is a private MenuRow entity, not an entities::View: the
+		 * identifiers name that bare layout entity and its children so
+		 * systems::Menu can drive them.
 		 */
 		struct Row {
 			ecs::Entity::Identifier view {
 				ecs::Entity::InvalidIdentifier
-			};	  ///< Pressable container of the row.
+			};	  ///< Pressable container of the row (the MenuRow).
 			std::vector<ecs::Entity::Identifier>
 				content {};	   ///< Children of the row, in layout order.
 			ecs::Entity::Identifier label {

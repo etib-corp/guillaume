@@ -59,6 +59,13 @@ namespace guillaume::entities
 	 * phase. The class itself holds no field: it builds the row entities,
 	 * and its setters write the component and restyle at once.
 	 *
+	 * Each item is backed by a row entity of the private MenuRow class,
+	 * defined in the source file: a bare layout surface with Layout,
+	 * Transform, Bound, Color and Borders, exactly the components
+	 * systems::Menu reads. A row is not an entities::View, and row
+	 * entities are an implementation detail: callers configure, inspect
+	 * and restyle items through the public item API.
+	 *
 	 * @code
 	 * Menu::Item remove;
 	 * remove.label = "Delete";
@@ -89,6 +96,11 @@ namespace guillaume::entities
 	 *   dense. The width follows the widest row, kept between MinWidth
 	 *   (112 dp) and MaxWidth (280 dp); it is overwritten each frame, like
 	 *   the menu's layout, color, corners, elevation and overlay flags.
+	 * - Each row is a private MenuRow entity, not an entities::View: a
+	 *   bare layout surface that systems::Menu sizes, colors and enables by
+	 *   identifier. Row entities are an implementation detail; use the item
+	 *   API (Builder::addItem(), setItems(), getItemIdentifier(),
+	 *   setItemDisabled()) rather than the rows themselves.
 	 * - With an anchor, the pose is overwritten each frame: the menu takes
 	 *   the position of the anchor and sits 4 dp below or above it.
 	 *   Without one, the menu stays at the pose it was given.
