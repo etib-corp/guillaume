@@ -398,8 +398,12 @@ namespace guillaume::entities
 		/**
 		 * @brief Get the action buttons.
 		 *
-		 * The card keeps no list of them: the buttons are resolved from the
-		 * identifiers recorded in components::Card on every call.
+		 * The card keeps no list of them: every call resolves the
+		 * identifiers recorded in components::Card and returns the buttons
+		 * by value. The vector is therefore built fresh on each call and is
+		 * not a view into card storage. Callers that need identity rather
+		 * than handles can read the identifiers with
+		 * components::Card::getActionButtons().
 		 * @return The buttons, in the order they were added. Empty when
 		 * the card has no action.
 		 */
