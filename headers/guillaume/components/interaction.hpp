@@ -107,6 +107,13 @@ namespace guillaume::components
 	 * from the accessors of the derived component instead
 	 * (HandPinchInteraction::isPinch, HandPokeInteraction::isPoke).
 	 *
+	 * The pinch and poke events are one-shot gesture samples without
+	 * pressed/released state, so their handler runs for every sample that
+	 * hits the entity rather than once per gesture; that is also true of
+	 * the events copied by the other systems. Edge detection belongs to the
+	 * handler or to a future stateful event, not to the system. See
+	 * HandPinchInteraction and HandPokeInteraction.
+	 *
 	 * @tparam EventType The event the component reacts to.
 	 * @tparam HasFactory Whether `EventType` declares a nested `Factory`
 	 * type. Deduced with HasFactoryType; leave it to its default.

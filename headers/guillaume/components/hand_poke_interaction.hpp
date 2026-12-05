@@ -39,8 +39,16 @@ namespace guillaume::components
 	 * focus to the entity and systems::StyleState reads it as "pressed".
 	 *
 	 * The handler runs for every poke event that hits the entity, not only
-	 * for the first one. The flag only changes in a frame that received a
-	 * poke event.
+	 * for the first one, and is not called on a frame without event.
+	 * utility::event::HandPokeEvent is a one-shot gesture sample without
+	 * pressed/released state, so an entity is engaged for the frame of the
+	 * event only: while the poke continues, the handler runs on every
+	 * frame. The flag holds the sample being processed and is already set
+	 * when the handler runs; a frame without event clears it.
+	 *
+	 * Edge detection is therefore the caller's job: read isPoke() and
+	 * keep the previous value, or wait for a future stateful event. The
+	 * system never turns the samples into start and end transitions.
 	 *
 	 * @see systems::HandPoke, Interaction, HandPinchInteraction
 	 */
@@ -62,7 +70,8 @@ namespace guillaume::components
 
 		/**
 		 * @brief Check whether a hand pokes the entity.
-		 * @return True when the ray of the last poke event hit the entity.
+		 * @return True when the ray of the last poke event hit the entity;
+		 * false before any event and on a frame without event.
 		 */
 		bool isPoke(void) const;
 

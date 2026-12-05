@@ -45,7 +45,9 @@ namespace guillaume::systems
 	 * hand pose; for the entity it hits (a disabled entity is never hit),
 	 * the state of the event is copied into the interaction component,
 	 * which derives from the event type, and the event handler of the
-	 * component is called. systems::HandSqueeze, HandThumbRest,
+	 * component is called. An event is a sample, not a state change: the
+	 * handler runs for every event that reaches the entity, not only when
+	 * the input starts. systems::HandSqueeze, HandThumbRest,
 	 * HandThumbStick and HandTrigger use the base as is.
 	 *
 	 * @code
@@ -126,16 +128,29 @@ namespace guillaume::systems
 
 	/**
 	 * @brief Base of the hand input systems that point at an entity: a
-	 * gesture counts for the entity the hand ray hits.
+	 * gesture sample counts for the entity the hand ray hits.
 	 *
 	 * For each visited entity, a ray is cast from the hand position of the
 	 * current event along the forward axis of the hand pose and tested
 	 * against the rectangle of the entity, grown by its accessibility
 	 * margin (a disabled entity is never hit). The result is stored on the
 	 * interaction component through setEngaged(), and on a hit the
-	 * component's event handler is called. A gesture event counts for the
-	 * frame it is taken in: on a frame without event, setEngaged() is
-	 * called with false for every visited entity.
+	 * component's event handler is called. On a frame without event,
+	 * setEngaged() is called with false for every visited entity and no
+	 * handler runs.
+	 *
+	 * utility::event::HandPinchEvent and utility::event::HandPokeEvent are
+	 * one-shot gesture samples: each event reports that the gesture was
+	 * seen at that instant and carries no pressed/released state. An
+	 * entity is therefore engaged for the frame of the event whose ray
+	 * hits it, and disengaged on a frame without event. A handler runs for
+	 * every sample, that is for every frame the gesture continues while
+	 * the hand stays on the entity. The system does not call the handler
+	 * on transitions only, as that would lose the release sample.
+	 *
+	 * Edge detection is the caller's job: read isPinch() or isPoke() on
+	 * the interaction component and keep the previous value, or wait for a
+	 * future stateful event that carries the transition.
 	 *
 	 * systems::HandPinch and systems::HandPoke derive from it and only say
 	 * which flag setEngaged() writes.
@@ -156,8 +171,10 @@ namespace guillaume::systems
 		/**
 		 * @brief Test the hand ray of the event of this frame against one
 		 * entity, store the result with setEngaged() and call the event
-		 * handler of the interaction component on a hit. Without event this
-		 * frame, the entity is disengaged.
+		 * handler of the interaction component on a hit.
+		 *
+		 * On a frame without event, the entity is disengaged and no
+		 * handler runs.
 		 * @param entityIdentifier The entity holding the interaction
 		 * component.
 		 */

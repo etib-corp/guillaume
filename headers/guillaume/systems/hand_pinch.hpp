@@ -42,6 +42,15 @@ namespace guillaume::systems
 	 * bring a pinch event whose hand ray hits it, and its event handler is
 	 * called on each of them; a frame without pinch event clears the flag.
 	 *
+	 * utility::event::HandPinchEvent is a one-shot gesture sample: it does
+	 * not say that the pinch started or ended, only that it was seen. The
+	 * handler consequently runs once per sample, not once per gesture,
+	 * and does so for every frame the pinch continues while the hand
+	 * stays on the entity. Edge detection is left to the caller, which
+	 * reads components::HandPinchInteraction::isPinch() and keeps the
+	 * previous value over the frames, or to a future stateful event; the
+	 * system never reports a transition.
+	 *
 	 * systems::Focus and systems::StyleState read the flag later in the
 	 * same phase: a pinch focuses an entity and shows it pressed.
 	 *
