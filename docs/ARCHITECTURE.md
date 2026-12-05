@@ -121,6 +121,14 @@ To write a widget (this is also how the existing ones were migrated):
    it and calls its private `build()`, which creates the child entities.
 5. Test the system on bare identifiers, without the entity class.
 
+A setter that needs a child follows the same rule: it creates the child,
+records its identifier in the component, and calls the system's `apply()`
+before returning, so the child exists and is laid out when the setter
+returns. The creation is guarded by the invalid identifier recorded in the
+component, so each child is built once; a later call only updates its text
+or style. The builder remains the cheaper path when composing a widget from
+scratch, because it creates all the children in a single pass.
+
 Widgets with children read the tree from `components::Hierarchy` (parent
 identifier, child identifiers, layer). Every entity built on a component
 registry has one, and `ecs::Entity::setParent()` keeps it up to date, so a

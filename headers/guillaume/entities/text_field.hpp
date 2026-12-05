@@ -108,6 +108,10 @@ namespace guillaume::entities
 	 *   by this class and destroyed with it.
 	 * - systems::TextField overwrites the layout settings, size, colors,
 	 *   border and bottom line every frame.
+	 * - setPrefix(), setSuffix(), setSupportingText() and setErrorText()
+	 *   create the missing child and call the system's apply() before
+	 *   returning, so it exists and is laid out at once; later calls reuse
+	 *   it.
 	 * - The leading and trailing icons are fixed at creation.
 	 *
 	 * @see components::TextField, components::TextFieldConfiguration,

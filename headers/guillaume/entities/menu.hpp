@@ -107,8 +107,10 @@ namespace guillaume::entities
 	 * - The variant is stored but systems::Menu does not read it: the
 	 *   three variants look and behave the same.
 	 * - The menu is the entity registry that owns its rows. setItems()
-	 *   removes every row and builds new ones: identifiers returned before
-	 *   by getItemIdentifier() are then invalid.
+	 *   removes every row, builds the new ones and calls the system's
+	 *   apply() before returning, so they exist and are laid out at once.
+	 *   Identifiers returned before by getItemIdentifier() are then
+	 *   invalid.
 	 *
 	 * @see components::Menu, systems::Menu, components::Overlay
 	 */

@@ -102,6 +102,9 @@ namespace guillaume::entities
 	 * - systems::Dialog overwrites the panel's layout settings, width,
 	 *   color, corner radius and elevation every frame: values set through
 	 *   the SurfaceBase setters do not last.
+	 * - setTitle() and setMessage() create the missing child and call the
+	 *   system's apply() before returning, so it exists and is laid out at
+	 *   once; later calls reuse it.
 	 * - The actions are fixed at creation.
 	 *
 	 * @see components::Dialog, components::Overlay, systems::Dialog

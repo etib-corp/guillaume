@@ -98,6 +98,9 @@ namespace guillaume::entities
 	 * - A hidden tooltip is painted transparent.
 	 * - systems::Tooltip overwrites the layout settings, height, color,
 	 *   corner radius and elevation every frame.
+	 * - setText() creates the text child on first use and calls the
+	 *   system's apply() before returning, so the child exists and is laid
+	 *   out at once; later calls reuse it.
 	 * - The title is fixed at creation.
 	 *
 	 * @see components::Tooltip, systems::Tooltip, systems::Overlay
