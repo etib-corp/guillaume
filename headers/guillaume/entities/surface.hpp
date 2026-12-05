@@ -224,6 +224,11 @@ namespace guillaume::entities
 	 * - Only the children given to setChildren() are arranged. A child
 	 *   attached with `ecs::Entity::setParent()` alone keeps the position
 	 *   its own code gives it.
+	 * - setChildren() only parents the children and records their
+	 *   identifiers in the Layout component: the surface keeps no handle on
+	 *   them. Each child must be owned by an entity registry, the surface
+	 *   itself or another one, or it is destroyed when the last pointer to
+	 *   it goes away.
 	 * - The size of the surface (Bound) is overwritten every frame from its
 	 *   children, its padding and its fixed size.
 	 * - setChildren() needs the surface to be owned by a `std::shared_ptr`,
@@ -308,9 +313,10 @@ namespace guillaume::entities
 		 * identifier is recorded in the Layout component, replacing the
 		 * previous list. The children are arranged at once. Null pointers
 		 * and entities without a valid identifier are skipped. The surface
-		 * does not keep the children alive: each one must be owned by an
-		 * entity registry, which is the case when it was created by a
-		 * Builder.
+		 * only parents the children and records their identifiers: it keeps
+		 * no handle on them, so each one must be owned by an entity
+		 * registry, the surface itself or another one (the builders do
+		 * this).
 		 * @param children The children, in layout order (left to right or
 		 * top to bottom).
 		 * @return This surface, for chaining.
@@ -320,7 +326,8 @@ namespace guillaume::entities
 		/**
 		 * @brief Get the children this surface arranges.
 		 * @return The identifiers recorded in the Layout component, in
-		 * layout order. Empty when setChildren() was never called. Children
+		 * layout order; the surface keeps no handle on the children
+		 * themselves. Empty when setChildren() was never called. Children
 		 * attached without setChildren() are not listed.
 		 */
 		std::vector<ecs::Entity::Identifier> getChildren(void) const;
