@@ -53,6 +53,9 @@ namespace guillaume::components
 	 * does not rebuild the rows; the widget raises the rows-dirty flag and
 	 * rebuilds them.
 	 *
+	 * Rows name internal entities: components::Menu::Row carries only
+	 * identifiers and does not describe a public widget.
+	 *
 	 * @see systems::Menu, components::Overlay, entities::Menu
 	 */
 	class Menu: public ecs::Component
@@ -98,6 +101,12 @@ namespace guillaume::components
 
 		/**
 		 * @brief Identifiers of the entities built for one item.
+		 *
+		 * `view` names the row entity itself: an internal bare entity owned
+		 * by entities::Menu and filled by systems::Menu, not an
+		 * entities::View and not part of the public API. Only its
+		 * identifier is public; the other fields name the label and icon
+		 * children built inside it.
 		 */
 		struct Row {
 			ecs::Entity::Identifier view {

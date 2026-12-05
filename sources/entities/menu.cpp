@@ -45,10 +45,20 @@ namespace guillaume::entities
 		constexpr float MenuIconSize = 24.0f;
 
 		/**
-		 * @brief Container of one menu item.
+		 * @brief Container of one menu item, and the row entity handed out
+		 * by Menu::getItemIdentifier().
 		 *
-		 * A bare layout surface without state or behaviour: systems::Menu
-		 * sizes, colors and arranges it through its components.
+		 * A bare entity: no state, no behaviour and no public type. It
+		 * declares exactly the components systems::Menu reads and writes
+		 * for a row (components::Layout, components::Transform,
+		 * components::Bound, components::Color and components::Borders);
+		 * systems::Menu::installRow then adds the interaction components.
+		 *
+		 * It stays in this anonymous namespace on purpose, outside the
+		 * public API. entities::View would publish a second public type
+		 * through the entity registry's getEntity() and add setters
+		 * (setAxis(), setColor(), setSpacing(), ...) no menu code calls;
+		 * systems drive the components of the row instead.
 		 */
 		class MenuRow final:
 			public ecs::ParentEntityFiller<

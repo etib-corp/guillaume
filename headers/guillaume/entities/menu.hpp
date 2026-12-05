@@ -59,6 +59,19 @@ namespace guillaume::entities
 	 * phase. The class itself holds no field: it builds the row entities,
 	 * and its setters write the component and restyle at once.
 	 *
+	 * A row is an internal entity of this class, not part of the public
+	 * API: a bare entity that declares exactly the components systems::Menu
+	 * reads and writes for a row (components::Layout,
+	 * components::Transform, components::Bound, components::Color and
+	 * components::Borders), to which systems::Menu adds the interaction
+	 * components when it installs the row. Its type stays private: the
+	 * menu hands out row identifiers only, and a row is not an
+	 * entities::View. Using View would publish a second public type
+	 * through the entity registry's getEntity() and add setters (setAxis(),
+	 * setColor(), setSpacing(), ...) no menu code calls. The internal row
+	 * follows the ECS end state instead, where systems drive the
+	 * identifiers.
+	 *
 	 * @code
 	 * Menu::Item remove;
 	 * remove.label = "Delete";
@@ -290,6 +303,10 @@ namespace guillaume::entities
 		/**
 		 * @brief Get the row entity of an item: the pressable container of
 		 * its icons and label.
+		 *
+		 * The row is an internal bare entity, not an entities::View and not
+		 * part of the public API: only its identifier is exposed. Read or
+		 * restyle it through the component registry.
 		 * @param index The index of the item, from 0.
 		 * @return The identifier of the row, or
 		 * ecs::Entity::InvalidIdentifier when `index` is out of range.
