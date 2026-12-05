@@ -78,9 +78,11 @@ namespace guillaume::entities
 	 *   starting at 0. The first destination is selected at creation.
 	 * - select() does not call the index-change handler; only a press by
 	 *   the user on another destination does.
-	 * - addDestination() selects the first destination again.
+	 * - addDestination() keeps the current selection; the first
+	 *   destination of an empty bar becomes the selected one.
 	 * - The bar is the entity registry that owns its destination children
 	 *   (detail::BarDestination). Destinations are only appended: the
+	 *   children of the existing destinations are kept, so the
 	 *   identifiers returned by the getters stay valid.
 	 * - The Builder gives the bar 360 dp by components::NavigationBar::Height
 	 *   (80 dp). The destinations share the width equally; their size and
@@ -273,9 +275,11 @@ namespace guillaume::entities
 		/**
 		 * @brief Append a destination.
 		 *
-		 * Builds the child entity of the new destination, selects the
-		 * first destination of the bar again and restyles at once. The
-		 * children of the existing destinations are kept.
+		 * Builds the child entity of the new destination, keeps the
+		 * current selection (the first destination of an empty bar becomes
+		 * the selected one) and restyles at once. Destinations are only
+		 * appended: the children of the existing destinations are kept,
+		 * so the identifiers returned before by the getters stay valid.
 		 * @param destination The icon, label, focused icon and badge of the
 		 * new destination.
 		 * @return This bar, for chaining.

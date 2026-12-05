@@ -94,10 +94,16 @@ namespace guillaume::entities
 	 *   outside. `Collapsed` is a narrow rail with the label under the
 	 *   icon, without section titles or trailing texts.
 	 * - The drawer is the entity registry that owns its children.
-	 *   setVariant() removes and rebuilds every entry child when it
-	 *   switches between `Collapsed` and another variant: the identifiers
-	 *   returned before by getDestinationIdentifier(), getRightIdentifier()
-	 *   and getSectionIdentifier() are then invalid. The backdrop is kept.
+	 *   setVariant() is the exception among the widget setters: it removes
+	 *   and rebuilds every entry child when it switches between
+	 *   `Collapsed` and another variant (a rail and a sheet hold different
+	 *   children: section titles, dividers sized to the entries), so the
+	 *   identifiers returned before by getDestinationIdentifier(),
+	 *   getRightIdentifier() and getSectionIdentifier() are then invalid.
+	 *   It preserves the selected destination index; the backdrop is kept.
+	 *   List::setVariant(), Menu::setVariant() and
+	 *   NavigationBar::addDestination() keep their existing children and
+	 *   identifiers.
 	 *
 	 * @see components::NavigationDrawer, systems::NavigationDrawer,
 	 * NavigationBar
@@ -270,11 +276,17 @@ namespace guillaume::entities
 		 *
 		 * Restyles at once. Switching between `Collapsed` and another
 		 * variant removes every entry child and builds new ones (a rail
-		 * and a sheet are made of different children), then selects the
-		 * same destination index again; identifiers of entry children
-		 * obtained before are then invalid. This rebuild is skipped when
-		 * the drawer has no destination child. Switching between
-		 * `Standard` and `Modal` keeps the children.
+		 * and a sheet are made of different children: section titles,
+		 * dividers sized to the entries), then selects the same destination
+		 * index again; identifiers of entry children obtained before are
+		 * then invalid. This rebuild is skipped when the drawer has no
+		 * destination child. Switching between `Standard` and `Modal`
+		 * keeps the children and their identifiers.
+		 *
+		 * This is the documented exception among the widget setters:
+		 * List::setVariant(), Menu::setVariant() and
+		 * NavigationBar::addDestination() keep their existing children and
+		 * identifiers.
 		 * @param variant The new variant.
 		 * @return This drawer, for chaining.
 		 */

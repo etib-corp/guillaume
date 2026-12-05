@@ -234,6 +234,9 @@ namespace guillaume::entities
 
 		/**
 		 * @brief Change the variant. Restyles at once; the rows are kept.
+		 *
+		 * The existing rows and their identifiers are left untouched, so
+		 * identifiers obtained before the call stay valid.
 		 * @param variant `SingleLine` hides the supporting text of the
 		 * rows; `TwoLine` and `ThreeLine` show it.
 		 * @return This list, for chaining.
