@@ -91,12 +91,17 @@ namespace guillaume::entities
 	 * - The value given at creation is drawn as is; only later changes
 	 *   are animated.
 	 * - The length and the diameter are chosen in the builder and cannot
-	 *   be changed afterwards. After a setVariant() from a bar to a ring
-	 *   or back, the shape the indicator was not created with has its
+	 *   be changed afterwards: SurfaceBase::setSurfaceConfig() cannot
+	 *   resize an indicator. After a setVariant() from a bar to a ring or
+	 *   back, the shape the indicator was not created with has its
 	 *   default size (200 dp long or 48 dp wide).
 	 * - A hidden indicator keeps its place in its parent's layout.
-	 * - systems::ProgressIndicator overwrites the widget's size, padding,
-	 *   color and corner radius every frame.
+	 * - systems::ProgressIndicator owns the widget's shape: every frame it
+	 *   writes the fixed size, a zero padding, the corner radius and a
+	 *   transparent container. That is the indicator's contract, not a
+	 *   style: a visible container would hide the track and the fill.
+	 *   SurfaceBase::setColor() does not recolor the track or the fill;
+	 *   use setIndicatorColor().
 	 *
 	 * @see components::ProgressIndicator, systems::ProgressIndicator,
 	 * LoadingIndicator

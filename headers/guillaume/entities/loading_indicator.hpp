@@ -81,8 +81,13 @@ namespace guillaume::entities
 	 * - The animation starts as soon as the indicator is created.
 	 * - By default a stopped indicator fades out and stays invisible, but
 	 *   it keeps its place in its parent's layout.
-	 * - systems::LoadingIndicator overwrites the widget's size, padding,
-	 *   color and corner radius every frame; set the size with setSize().
+	 * - systems::LoadingIndicator owns the widget's shape: every frame it
+	 *   writes the fixed size, a zero padding, the corner radius and a
+	 *   transparent container. That is the indicator's contract, not a
+	 *   style: a visible container would hide the arc or the bar.
+	 * - SurfaceBase::setSurfaceConfig() cannot resize an indicator, and
+	 *   SurfaceBase::setColor() does not recolor the arc or the bar: use
+	 *   setSize() and setIndicatorColor().
 	 *
 	 * @see components::LoadingIndicator, systems::LoadingIndicator,
 	 * ProgressIndicator

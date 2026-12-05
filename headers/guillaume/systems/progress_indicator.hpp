@@ -40,9 +40,10 @@ namespace guillaume::systems
 	 *   override, the value and opacity being drawn, the identifiers of
 	 *   the track and fill children), the target value in
 	 *   components::Value and the active theme.
-	 * - **Writes** on the widget: components::Layout (fixed size),
-	 *   components::Borders, a transparent components::Color, and the
-	 *   value of components::Accessibility (0 to 100, or none when
+	 * - **Writes** on the widget every pass: components::Layout (fixed
+	 *   size, zero padding and spacing), components::Borders (corner
+	 *   radius), a transparent components::Color, and the value of
+	 *   components::Accessibility (0 to 100, or none when
 	 *   indeterminate).
 	 * - **Writes** on the children: the Color, Transform and Bound of the
 	 *   track and of the fill, the thickness of the track's
