@@ -95,8 +95,16 @@ namespace guillaume::entities
 	 *   or back, the shape the indicator was not created with has its
 	 *   default size (200 dp long or 48 dp wide).
 	 * - A hidden indicator keeps its place in its parent's layout.
-	 * - systems::ProgressIndicator overwrites the widget's size, padding,
-	 *   color and corner radius every frame.
+	 * - systems::ProgressIndicator owns the widget's shape. On every pass
+	 *   it sets the fixed width and height, clears the padding and
+	 *   spacing, sets the corner radius and makes the container
+	 *   transparent. A write through setSurfaceConfig(),
+	 *   setBorderRadius() or setColor() on the widget is therefore
+	 *   overwritten; choose the dimensions with Builder::withWidth() or
+	 *   Builder::withSize().
+	 * - setIndicatorColor() sets the color of the fill, not the container
+	 *   color. The container stays transparent so that only the track and
+	 *   fill are visible; a container fill would hide them.
 	 *
 	 * @see components::ProgressIndicator, systems::ProgressIndicator,
 	 * LoadingIndicator
@@ -308,6 +316,11 @@ namespace guillaume::entities
 
 		/**
 		 * @brief Set the color of the fill. Redraws at once.
+		 *
+		 * This is the color API of the indicator. It does not touch the
+		 * container color, which systems::ProgressIndicator keeps
+		 * transparent, nor the theme color of the track; use it rather
+		 * than setColor() on the widget.
 		 * @param color The color, used in place of the theme's primary
 		 * color. The track keeps its theme color.
 		 * @return This indicator, for chaining.

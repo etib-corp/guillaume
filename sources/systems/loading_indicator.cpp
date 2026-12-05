@@ -48,7 +48,18 @@ namespace guillaume::systems
 		constexpr float ArcSweep = 4.71238898038468985769f;	   // 1.5 * pi
 
 		/**
-		 * @brief Give the widget its transparent, fixed-size surface.
+		 * @brief Enforce the indicator's shape: a transparent, fixed-size
+		 * surface with no padding.
+		 *
+		 * The system owns these properties and rewrites them on every
+		 * pass of apply(), so the widget always has the width, height,
+		 * padding, corner radius and container color that the indicator
+		 * computes from its variant and size. A write through
+		 * setSurfaceConfig(), setBorderRadius() or setColor() on the
+		 * widget is replaced at the next frame: resize with setSize()
+		 * instead. The container is kept transparent so that a filled
+		 * surface cannot hide the arc or the bar, which carry their own
+		 * color (see setIndicatorColor()).
 		 * @param registry The registry holding the components.
 		 * @param identifier The widget entity.
 		 * @param width The width of the widget.
@@ -157,6 +168,8 @@ namespace guillaume::systems
 			return;
 		}
 
+		// The arc or bar carries the indicator color; the widget's own
+		// color stays transparent (see shape()).
 		const auto color = indicatorColor(componentRegistry, entityIdentifier);
 		componentRegistry.getComponent<components::Color>(child).setColor(
 			style::withAlpha(

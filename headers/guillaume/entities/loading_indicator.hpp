@@ -81,8 +81,15 @@ namespace guillaume::entities
 	 * - The animation starts as soon as the indicator is created.
 	 * - By default a stopped indicator fades out and stays invisible, but
 	 *   it keeps its place in its parent's layout.
-	 * - systems::LoadingIndicator overwrites the widget's size, padding,
-	 *   color and corner radius every frame; set the size with setSize().
+	 * - systems::LoadingIndicator owns the widget's shape. On every pass
+	 *   it sets the fixed width and height, clears the padding and
+	 *   spacing, sets the corner radius and makes the container
+	 *   transparent. A write through setSurfaceConfig(),
+	 *   setBorderRadius() or setColor() on the widget is therefore
+	 *   overwritten; call setSize() to resize.
+	 * - setIndicatorColor() sets the color of the arc or bar, not the
+	 *   container color. The container stays transparent so that only the
+	 *   animated child is visible; a container fill would hide it.
 	 *
 	 * @see components::LoadingIndicator, systems::LoadingIndicator,
 	 * ProgressIndicator
@@ -270,6 +277,10 @@ namespace guillaume::entities
 
 		/**
 		 * @brief Set the color of the arc or bar. Redraws at once.
+		 *
+		 * This is the color API of the indicator. It does not touch the
+		 * container color, which systems::LoadingIndicator keeps
+		 * transparent; use it rather than setColor() on the widget.
 		 * @param color The color, used in place of the theme's primary
 		 * color.
 		 * @return This indicator, for chaining.
@@ -291,6 +302,10 @@ namespace guillaume::entities
 		 * For a Circular indicator, rebuilds the arc, starts its animation
 		 * and redraws at once. A Linear indicator only stores the value,
 		 * for a later switch to Circular.
+		 *
+		 * This is the supported way to resize a circular indicator: the
+		 * size given to setSurfaceConfig() is replaced by
+		 * systems::LoadingIndicator on its next pass.
 		 * @param size The diameter, in dp; must be positive.
 		 * @return This indicator, for chaining.
 		 * @throws std::invalid_argument If @p size is not positive.
