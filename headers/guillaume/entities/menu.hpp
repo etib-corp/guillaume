@@ -258,7 +258,9 @@ namespace guillaume::entities
 		 * @brief Change the variant stored in components::Menu.
 		 *
 		 * Runs systems::Menu::apply at once, which does not read the
-		 * variant: the look and behaviour of the menu do not change.
+		 * variant: the look and behaviour of the menu do not change. The
+		 * existing rows and their identifiers are left untouched, so
+		 * identifiers obtained before the call stay valid.
 		 * @param variant The new variant.
 		 * @return This menu, for chaining.
 		 */
