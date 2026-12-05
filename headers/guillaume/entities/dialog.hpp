@@ -102,6 +102,11 @@ namespace guillaume::entities
 	 * - systems::Dialog overwrites the panel's layout settings, width,
 	 *   color, corner radius and elevation every frame: values set through
 	 *   the SurfaceBase setters do not last.
+	 * - The pose does last: systems::Dialog::apply never writes the
+	 *   panel's Transform, so the pose given to the constructor or to
+	 *   Builder::withPose() is kept across frames, and so is any later
+	 *   placement. Nothing centers the dialog: centering it when shown is
+	 *   the caller's decision, not an automatic reset.
 	 * - setTitle() and setMessage() create the missing child and call the
 	 *   system's apply() before returning, so it exists and is laid out at
 	 *   once; later calls reuse it.
@@ -166,6 +171,11 @@ namespace guillaume::entities
 
 			/**
 			 * @brief Set the pose the dialog is created with.
+			 *
+			 * The pose is kept: systems::Dialog::apply never writes the
+			 * panel's Transform, so nothing moves the dialog later. A
+			 * dialog that should be centered needs an explicit placement
+			 * step; the framework does not centre it.
 			 * @param pose The position and orientation of the panel.
 			 * Default: a default-constructed pose.
 			 * @return This builder, for chaining.
@@ -254,7 +264,7 @@ namespace guillaume::entities
 		 * @param registry The registry the dialog's components are created
 		 * in.
 		 * @param config Pose and layout of the panel. systems::Dialog
-		 * overwrites the layout settings.
+		 * overwrites the layout settings; the pose is kept as given.
 		 * @param variant The dialog variant.
 		 * @param title The title text, in the HeadlineSmall type role.
 		 * @param message The message text, in the BodyMedium type role.
