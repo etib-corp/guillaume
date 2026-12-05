@@ -177,7 +177,10 @@ namespace guillaume::systems
 			.getComponent<components::Accessibility>(entityIdentifier)
 			.setRole(components::AccessibilityRole::Search);
 
-		// Paper's Searchbar defaults to elevation 0.
+		// Paper's Searchbar has no shadow: level 0 is the construction
+		// default. install() runs once, when the widget is created, so this
+		// never overwrites a later setElevation(); applyVariant() reads the
+		// level on every pass and applies whatever it holds.
 		componentRegistry.getComponent<components::Elevation>(entityIdentifier)
 			.setElevationLevel(theme::ElevationLevel::Level0);
 

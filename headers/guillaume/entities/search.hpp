@@ -82,6 +82,11 @@ namespace guillaume::entities
 	 *   divider under it. The height, shape, divider, color, padding and
 	 *   spacing are overwritten each frame. The width is the fixed width of
 	 *   the surface configuration, 360 dp by default.
+	 * - The field starts at elevation level 0: Paper's search bar has no
+	 *   shadow, and systems::Search::install() writes that construction
+	 *   default once, when the widget is created. It never runs again, so
+	 *   a later setElevation() is kept: applyVariant() reads the level of
+	 *   components::Elevation on every pass.
 	 * - The placeholder shows while the query is empty. The clear button
 	 *   works while the query is not empty; the loading glyph replaces it
 	 *   while isLoading() is true.
@@ -329,6 +334,12 @@ namespace guillaume::entities
 		 * Writes the field's components::Elevation. The fill color follows:
 		 * the surface-container-high color at level 0, the tinted elevated
 		 * surface color above.
+		 *
+		 * The field is created at level 0: Paper's search bar has no shadow,
+		 * and systems::Search::install() writes that default once, when the
+		 * widget is created. Calling this after creation is kept: install()
+		 * does not run again, and applyVariant() reads the level of
+		 * components::Elevation on every pass.
 		 * @param level The elevation level. Default: level 0.
 		 * @return This search field, for chaining.
 		 */
@@ -419,9 +430,9 @@ namespace guillaume::entities
 		/**
 		 * @brief Construct a search field.
 		 *
-		 * Writes the configuration to components::Search, sets the
-		 * elevation to level 0 and styles the field. The children are built
-		 * by build().
+		 * Writes the configuration to components::Search, calls install()
+		 * (which sets the elevation to level 0) and styles the field. The
+		 * children are built by build().
 		 * @param registry The registry that stores the components.
 		 * @param config The surface configuration (pose, fixed width).
 		 * @param variant The variant.
