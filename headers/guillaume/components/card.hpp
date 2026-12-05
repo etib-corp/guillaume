@@ -59,6 +59,11 @@ namespace guillaume::components
 	 * Unless a member says otherwise, a setter compares before writing and
 	 * marks the component changed only when the value differs.
 	 *
+	 * Accessibility: systems::Card derives the label of the title section
+	 * from getTitle() on every pass, so a label written directly to that
+	 * section's components::Accessibility is overwritten. Set the title here
+	 * instead; see components::Accessibility for the overriding path.
+	 *
 	 * @see systems::Card, components::Animation, components::Layout
 	 */
 	class Card: public ecs::Component

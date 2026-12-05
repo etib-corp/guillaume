@@ -47,6 +47,12 @@ namespace guillaume::components
 	 * text the user types is not stored here; it is the components::Text of
 	 * the input.
 	 *
+	 * Accessibility: systems::TextField derives the field's label from
+	 * getPlaceholder() and its hint from getSupportingText() on every pass,
+	 * so a label or hint written directly to the field's
+	 * components::Accessibility is overwritten. Set the texts here instead;
+	 * see components::Accessibility for the overriding path.
+	 *
 	 * @see systems::TextField, components::TextFieldConfiguration
 	 */
 	class TextField: public ecs::Component

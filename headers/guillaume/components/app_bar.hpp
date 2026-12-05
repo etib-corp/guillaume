@@ -48,6 +48,12 @@ namespace guillaume::components
 	 * does that. Use the widget's setters unless you drive the system on a
 	 * bare identifier.
 	 *
+	 * Accessibility: the bar stores no label or hint of its own.
+	 * systems::AppBar derives the label of the title child from getTitle()
+	 * on every pass, so a label written directly to that child's
+	 * components::Accessibility is overwritten. Set the title here instead;
+	 * see components::Accessibility for the overriding path.
+	 *
 	 * @see systems::AppBar, entities::AppBar
 	 */
 	class AppBar: public ecs::Component

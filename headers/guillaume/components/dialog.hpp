@@ -48,6 +48,12 @@ namespace guillaume::components
 	 * of the same entity (see systems::Dialog::show and
 	 * systems::Dialog::hide).
 	 *
+	 * Accessibility: systems::Dialog derives the label of the dialog and of
+	 * its title child from getTitle() on every pass, so a label written
+	 * directly to either components::Accessibility is overwritten. Set the
+	 * title here instead; see components::Accessibility for the overriding
+	 * path.
+	 *
 	 * @see systems::Dialog, components::Overlay, entities::Dialog
 	 */
 	class Dialog: public ecs::Component

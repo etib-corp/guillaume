@@ -91,20 +91,40 @@ namespace guillaume::components
 	 * its role, its state and its place in the keyboard traversal.
 	 *
 	 * Widget systems write it when they install a widget (role) and each time
-	 * the widget changes (label, checked, selected, expanded); user code may
-	 * set a label, a hint or a focus order. systems::Focus reads the focus
-	 * order and the focusable flag to build the Tab traversal. The other
-	 * fields describe the entity to an assistive technology.
+	 * the widget changes (label, checked, selected, expanded).
+	 *
+	 * For components::TextField, components::Chip, components::AppBar,
+	 * components::Card and components::Dialog, the label, and for the text
+	 * field the hint, is derived from the widget component on every pass:
+	 * systems::TextField copies the placeholder into the field's label and
+	 * the supporting text into its hint, systems::Chip copies its label into
+	 * the chip's label, systems::AppBar and systems::Card copy the title into
+	 * the label of their title child, and systems::Dialog copies the title
+	 * into the label of the dialog and of its title child. The widget
+	 * component stays the single source of truth: writing the label or the
+	 * hint of those entities directly is therefore useless, because the next
+	 * pass overwrites it from the visible text, which keeps the announcement
+	 * in sync with what is on screen.
+	 *
+	 * If a real use case needs a different announcement, the supported path
+	 * is an explicit override field on the widget component, like the
+	 * components::Button container and content color overrides: the system
+	 * would prefer it when non-empty. No such field exists yet.
+	 *
+	 * The other fields stay under user control. systems::Focus reads the
+	 * focus order and the focusable flag to build the Tab traversal, and the
+	 * remaining fields describe the entity to an assistive technology.
 	 *
 	 * @code
 	 * registry.getComponent<components::Accessibility>(identifier)
-	 * 	.setLabel("Delete the selected file")
 	 * 	.setFocusOrder(1);
 	 * @endcode
 	 *
 	 * The disabled state is not stored here: read it from StyleState.
 	 *
-	 * @see systems::Focus, systems::interaction::makeInteractive, StyleState
+	 * @see systems::Focus, systems::interaction::makeInteractive, StyleState,
+	 * components::TextField, components::Chip, components::AppBar,
+	 * components::Card, components::Dialog
 	 */
 	class Accessibility: public ecs::Component
 	{
@@ -129,6 +149,11 @@ namespace guillaume::components
 		/**
 		 * @brief Set the name announced for the entity, such as "Close".
 		 *
+		 * On a TextField, Chip, AppBar title, Card title section or Dialog,
+		 * the label is derived from the widget component: the next pass
+		 * overwrites this value with the visible text. See the class
+		 * documentation for the supported override.
+		 *
 		 * Marks the component changed only when the label differs.
 		 *
 		 * @param label The name to announce; empty for none.
@@ -145,6 +170,10 @@ namespace guillaume::components
 		/**
 		 * @brief Set the sentence describing what activating the entity does,
 		 * such as "Closes the dialog".
+		 *
+		 * On a TextField, the hint is derived from the supporting text: the
+		 * next pass overwrites this value. See the class documentation for
+		 * the supported override.
 		 *
 		 * Marks the component changed only when the hint differs.
 		 *

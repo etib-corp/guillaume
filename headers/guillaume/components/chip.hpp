@@ -54,6 +54,11 @@ namespace guillaume::components
 	 * setter here except setOnPress() and setOnClose() compares before
 	 * writing and marks the component changed only when the value differs.
 	 *
+	 * Accessibility: systems::Chip derives the chip's label from getLabel()
+	 * on every pass, so a label written directly to the chip's
+	 * components::Accessibility is overwritten. Set the label here instead;
+	 * see components::Accessibility for the overriding path.
+	 *
 	 * @see systems::Chip, components::Selectable, components::StyleState
 	 */
 	class Chip: public ecs::Component
