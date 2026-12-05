@@ -88,6 +88,9 @@ namespace guillaume::entities
 	 * - setTitle() creates the title child on first use and calls the
 	 *   system's apply() before returning, so the child exists and is laid
 	 *   out at once; later calls reuse it.
+	 * - The title's accessibility label is the title text: systems::AppBar
+	 *   rewrites it each frame, so a label set directly on the title's
+	 *   components::Accessibility does not last.
 	 *
 	 * @see components::AppBar, systems::AppBar, IconButton
 	 */

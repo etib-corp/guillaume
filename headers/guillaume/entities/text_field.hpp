@@ -108,6 +108,10 @@ namespace guillaume::entities
 	 *   by this class and destroyed with it.
 	 * - systems::TextField overwrites the layout settings, size, colors,
 	 *   border and bottom line every frame.
+	 * - The accessibility label and hint come from components::TextField:
+	 *   systems::TextField rewrites them each frame from the placeholder
+	 *   and the supporting text, so a value set directly on
+	 *   components::Accessibility does not last.
 	 * - setPrefix(), setSuffix(), setSupportingText() and setErrorText()
 	 *   create the missing child and call the system's apply() before
 	 *   returning, so it exists and is laid out at once; later calls reuse

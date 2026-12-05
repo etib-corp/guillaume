@@ -90,13 +90,24 @@ namespace guillaume::components
 	 * @brief What an entity means to a user who does not see it: its name,
 	 * its role, its state and its place in the keyboard traversal.
 	 *
-	 * Widget systems write it when they install a widget (role) and each time
-	 * the widget changes (label, checked, selected, expanded); user code may
-	 * set a label, a hint or a focus order. systems::Focus reads the focus
-	 * order and the focusable flag to build the Tab traversal. The other
-	 * fields describe the entity to an assistive technology.
+	 * The widget's own component is the single source of truth for what its
+	 * system derives from it. A widget system writes the role when it
+	 * installs the widget, then its label, hint and state every pass, from
+	 * the visible text (title, placeholder, message) and the widget state.
+	 * A value written directly here on such an entity is overwritten on the
+	 * next pass, so the announced label cannot drift from what is on screen.
+	 * User code sets the fields a widget system does not derive, such as the
+	 * focus order and the focusable flag. An override belongs in the
+	 * widget's own component, next to its other settings, the way
+	 * components::Button keeps its container and content color overrides;
+	 * add one only when a real use case calls for it.
+	 *
+	 * systems::Focus reads the focus order and the focusable flag to build
+	 * the Tab traversal. The other fields describe the entity to an
+	 * assistive technology.
 	 *
 	 * @code
+	 * // A label set here lasts only on an entity no widget system names.
 	 * registry.getComponent<components::Accessibility>(identifier)
 	 * 	.setLabel("Delete the selected file")
 	 * 	.setFocusOrder(1);
