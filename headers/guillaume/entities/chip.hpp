@@ -85,7 +85,10 @@ namespace guillaume::entities
 	 * setVariant() also builds the icons the new variant shows and removes
 	 * the ones it does not. The chip's Color, Borders, Elevation and layout
 	 * padding are written each frame, so values set by hand on them are
-	 * overwritten. setSelected() does not call the press handler; only a
+	 * overwritten. The accessibility label and selected state follow
+	 * setLabel() and setSelected() the same way: systems::Chip rewrites
+	 * them each frame, so a value set directly on components::Accessibility
+	 * does not last. setSelected() does not call the press handler; only a
 	 * user press does. getChildren() returns the children currently laid
 	 * out, read from the chip's components::Layout.
 	 *

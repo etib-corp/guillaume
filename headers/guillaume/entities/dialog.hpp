@@ -105,6 +105,9 @@ namespace guillaume::entities
 	 * - setTitle() and setMessage() create the missing child and call the
 	 *   system's apply() before returning, so it exists and is laid out at
 	 *   once; later calls reuse it.
+	 * - The dialog and its title child take their accessibility label from
+	 *   the title: systems::Dialog rewrites them each frame, so a label set
+	 *   directly on components::Accessibility does not last.
 	 * - The actions are fixed at creation.
 	 *
 	 * @see components::Dialog, components::Overlay, systems::Dialog

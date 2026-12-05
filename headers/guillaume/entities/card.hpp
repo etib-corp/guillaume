@@ -97,6 +97,9 @@ namespace guillaume::entities
 	 * - systems::Card overwrites the fill color, the stroke and the
 	 *   elevation every frame; SurfaceBase::setColor() does not last. The
 	 *   corner radius is kept.
+	 * - The title section's accessibility label is the card title:
+	 *   systems::Card rewrites it each frame, so a label set directly on
+	 *   components::Accessibility does not last.
 	 *
 	 * @see components::Card, systems::Card, SurfaceBase
 	 */
