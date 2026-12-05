@@ -46,6 +46,10 @@ namespace guillaume::systems
 	 *   label of components::Accessibility and the modal and dismissal
 	 *   flags of components::Overlay, then the Transform and Bound of the
 	 *   children through systems::Layout::apply.
+	 * - **Does not write** the panel's Transform: the dialog keeps the pose
+	 *   it was given. Nothing centers it; a caller that wants it centered
+	 *   places it against the view when showing it. The backdrop follows
+	 *   the panel pose.
 	 * - **Writes** on the children: the Text and Color of the title and
 	 *   message, the Color of the icon, and the visibility, pose and size
 	 *   of the backdrop entity through systems::Backdrop.
@@ -129,6 +133,10 @@ namespace guillaume::systems
 		 * components::Dialog::FullScreenHeight, square corners and no
 		 * backdrop. The backdrop is visible only while the dialog is, and is
 		 * given the pose and size of the panel.
+		 *
+		 * The panel's own Transform is never written: apply() arranges the
+		 * children but leaves the dialog where it was placed, so a pose set
+		 * once lasts. Centring the dialog is up to the caller.
 		 * @param componentRegistry The registry holding the components.
 		 * @param entityIdentifier The dialog entity.
 		 * @throws ecs::EntityComponentNotFoundException When the entity lacks
