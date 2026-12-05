@@ -215,9 +215,10 @@ namespace guillaume::components
 		 * @brief Set the icon at the trailing edge of the field, such as
 		 * "mic".
 		 *
-		 * The trailing icon is shown and pressable only while this name is
-		 * not empty. Marks the component changed only when the name
-		 * differs.
+		 * An empty name means no trailing icon: its child leaves the
+		 * layout, is painted transparent and stops accepting input. A
+		 * non-empty name brings it back. Marks the component changed only
+		 * when the name differs.
 		 * @param glyph The glyph name; empty for no trailing icon.
 		 * @return This component, for chaining.
 		 */
