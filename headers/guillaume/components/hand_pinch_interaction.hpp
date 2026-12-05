@@ -39,9 +39,14 @@ namespace guillaume::components
 	 * the flag to give the focus to the entity and systems::StyleState reads
 	 * it as "pressed".
 	 *
-	 * The handler runs for every pinch event that hits the entity, not only
-	 * for the first one. The flag only changes in a frame that received a
-	 * pinch event.
+	 * The handler runs for every pinch sample that hits the entity, not only
+	 * for the first one. Each event is a one-shot sample for that frame;
+	 * HandPinchEvent carries no pressed or released state. The flag reflects
+	 * only the frame of the last sample: systems::HandPinch writes it on
+	 * every frame and clears it on a frame without pinch event. Start-only
+	 * edge detection belongs to the callback, which can compare the current
+	 * sample with the previous state it keeps, or to a future stateful
+	 * event.
 	 *
 	 * @see systems::HandPinch, Interaction, HandPokeInteraction
 	 */
@@ -49,7 +54,7 @@ namespace guillaume::components
 		public Interaction<utility::event::HandPinchEvent>
 	{
 		private:
-		bool _isPinching { false };	   ///< Last pinch event hit the entity
+		bool _isPinching { false };	   ///< Whether the last pinch sample hit
 
 		public:
 		/**
@@ -64,7 +69,8 @@ namespace guillaume::components
 
 		/**
 		 * @brief Check whether a hand pinches the entity.
-		 * @return True when the ray of the last pinch event hit the entity.
+		 * @return True when the ray of the pinch event of the last frame hit
+		 * the entity.
 		 */
 		bool isPinch(void) const;
 
@@ -74,8 +80,8 @@ namespace guillaume::components
 		 * Called by systems::HandPinch; it calls no handler. Marks the
 		 * component changed only when the flag differs.
 		 *
-		 * @param pinching True when the ray of the pinch event hits the
-		 * entity.
+		 * @param pinching True when the ray of the pinch event of this frame
+		 * hits the entity; false when it misses or no event arrived.
 		 */
 		void setPinching(bool pinching);
 	};

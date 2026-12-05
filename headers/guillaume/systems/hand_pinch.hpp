@@ -40,7 +40,14 @@ namespace guillaume::systems
 	 * class only says that the result is written to the pinching flag of
 	 * the component. An entity is therefore pinching on the frames that
 	 * bring a pinch event whose hand ray hits it, and its event handler is
-	 * called on each of them; a frame without pinch event clears the flag.
+	 * called on each of them; a frame without pinch event clears the flag
+	 * and calls no handler.
+	 *
+	 * Each pinch event is a one-shot sample for that frame: HandPinchEvent
+	 * carries no pressed or released state. The handler therefore runs on
+	 * every hit sample, not only when a pinch starts. Start-only edge
+	 * detection belongs to the callback, from isPinch() and the previous
+	 * state it keeps, or to a future stateful event.
 	 *
 	 * systems::Focus and systems::StyleState read the flag later in the
 	 * same phase: a pinch focuses an entity and shows it pressed.
@@ -69,8 +76,8 @@ namespace guillaume::systems
 		/**
 		 * @brief Write the pinching flag of the interaction component.
 		 * @param interaction The pinch interaction component of the entity.
-		 * @param engaged True when the hand ray of the current pinch event
-		 * hits the entity.
+		 * @param engaged True when the hand ray of the pinch event of this
+		 * frame hits the entity; false when it misses or no event arrived.
 		 */
 		void setEngaged(components::HandPinchInteraction &interaction,
 						bool engaged) override;
