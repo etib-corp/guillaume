@@ -109,8 +109,11 @@ namespace guillaume::systems
 		 *   Outline border when off.
 		 * - Label: to the right of the track, after
 		 *   components::Switch::LabelGap, vertically centered on it.
-		 * - Disabled variant: the track takes the disabled container color
-		 *   and the thumb, icon and label the disabled content color.
+		 * - Disabled variant: the thumb, icon and label take the disabled
+		 *   content color. The track takes the disabled container color
+		 *   when on, and the SurfaceContainerHighest role with an OnSurface
+		 *   12% border when off; as in Material 3, it does not keep the
+		 *   enabled Outline border.
 		 *
 		 * The frame calls it through `update`. Call it yourself after
 		 * writing components::Switch when the result must be visible before
