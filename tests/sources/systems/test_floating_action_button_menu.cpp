@@ -163,6 +163,39 @@ namespace guillaume::systems::tests
 		EXPECT_EQ(_clicks[1], 1);
 	}
 
+	TEST_F(TestFloatingActionButtonMenuSystem, ClickingAnActionClosesTheMenu)
+	{
+		Menu::open(_registry, _entity);
+		std::vector<bool> states;
+		menu().setOnStateChange([&states](bool open) {
+			states.push_back(open);
+		});
+
+		SharedButton::release(_registry, _actions[1]);
+
+		EXPECT_EQ(_clicks[1], 1);
+		EXPECT_FALSE(menu().isOpen());
+		EXPECT_EQ(states, (std::vector<bool> { false }));
+		EXPECT_EQ(layoutChildren(),
+				  std::vector<ecs::Entity::Identifier> { _trigger });
+		EXPECT_EQ(
+			_registry.getComponent<components::Glyph>(_triggerIcon).getName(),
+			"add");
+		EXPECT_EQ(_registry.getComponent<components::Accessibility>(_trigger)
+					  .getExpanded(),
+				  false);
+	}
+
+	TEST_F(TestFloatingActionButtonMenuSystem, TheActionRunsAfterTheMenuCloses)
+	{
+		Menu::open(_registry, _entity);
+
+		SharedButton::release(_registry, _actions[0]);
+
+		EXPECT_EQ(_clicks[0], 1);
+		EXPECT_FALSE(_openDuringFirstAction);
+	}
+
 	TEST_F(TestFloatingActionButtonMenuSystem,
 		   AnUnchangedMenuIsNotMarkedChanged)
 	{

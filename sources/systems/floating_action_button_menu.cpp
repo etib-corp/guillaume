@@ -91,9 +91,20 @@ namespace guillaume::systems
 		for (std::size_t index = 0;
 			 index < buttons.size() && index < actions.size(); ++index) {
 			if (isButton(componentRegistry, buttons[index])) {
+				// Copy: the lambda keeps the handler even if install runs
+				// again before the click.
+				const auto onClick = actions[index].onClick;
 				componentRegistry
 					.getComponent<components::Button>(buttons[index])
-					.setOnClick(actions[index].onClick);
+					.setOnClick([registry, identifier, onClick]() {
+						// Choosing an action finishes the interaction. Close
+						// first so the state-change handler runs before the
+						// action's handler, which may reopen the menu.
+						FloatingActionButtonMenu::close(*registry, identifier);
+						if (onClick) {
+							onClick();
+						}
+					});
 			}
 		}
 	}

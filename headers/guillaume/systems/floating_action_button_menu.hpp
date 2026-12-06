@@ -92,8 +92,11 @@ namespace guillaume::systems
 		 *   and no padding;
 		 * - makes a click on the trigger call toggle, and copies the
 		 *   accessibility label of the component onto the trigger;
-		 * - gives each action button the `onClick` of the action at the
-		 *   same index.
+		 * - wraps the `onClick` of the action at the same index in a click
+		 *   handler that closes the menu first, then calls that `onClick`.
+		 *   Closing calls the state-change handler before the action's
+		 *   handler runs, and does nothing when the menu is already closed.
+		 *   A handler that wants the menu back can reopen it.
 		 *
 		 * Call it once the trigger and the action buttons exist and are
 		 * recorded in the component, and again whenever the actions or
@@ -146,8 +149,8 @@ namespace guillaume::systems
 		 * state-change callback with `false`.
 		 *
 		 * Does nothing, and calls nothing, when the menu is already closed.
-		 * Clicking an action does not close the menu by itself; call this
-		 * from the action's handler when that is wanted.
+		 * Clicking an action calls this through install, before the
+		 * action's handler runs.
 		 * @param componentRegistry The registry holding the components.
 		 * @param entityIdentifier The menu entity.
 		 */

@@ -75,8 +75,9 @@ namespace guillaume::entities
 	 *
 	 * The menu owns its trigger and action buttons: it is the entity
 	 * registry they are registered in. The actions are fixed at creation.
-	 * Clicking an action calls its handler and leaves the menu open; call
-	 * close() from the handler to close it. open(), close() and toggle()
+	 * Clicking an action closes the menu (which calls the state-change
+	 * handler) and then calls the action's handler; a handler that wants the
+	 * menu back can reopen it. open(), close() and toggle()
 	 * call the state-change handler like a click on the trigger does. The
 	 * click handler of the trigger and the menu's Layout configuration are
 	 * set by the system; do not replace them.
