@@ -59,13 +59,21 @@ namespace guillaume::ecs
 		if (entity->_ownerRegistry == this) {
 			return;
 		}
-		if (entity->_ownerRegistry != nullptr) {
-			entity->_ownerRegistry->releaseOwnership(*entity);
-		}
 
+		// Apply the parent link first: it validates the tree (an entity
+		// cannot be its own parent or go under a descendant) before this
+		// registry takes ownership, so a rejected cycle changes nothing.
 		const Entity::Identifier ownerIdentifier = getOwnerIdentifier();
 		if (ownerIdentifier != Entity::InvalidIdentifier) {
 			entity->setParentIdentifier(ownerIdentifier, getOwnerLayer() + 1);
+		} else {
+			// A container is not an entity: what it owns directly is a
+			// root, even when the entity came from a parent widget.
+			entity->setParentIdentifier(Entity::InvalidIdentifier, 0);
+		}
+
+		if (entity->_ownerRegistry != nullptr) {
+			entity->_ownerRegistry->releaseOwnership(*entity);
 		}
 
 		entity->_ownerRegistry = this;
@@ -82,12 +90,14 @@ namespace guillaume::ecs
 						 [&entity](const std::shared_ptr<Entity> &owned) {
 							 return owned.get() == &entity;
 						 });
+		// Clear the owner before erasing: the erased handle may be the
+		// last one, which destroys the entity and the reference we hold.
+		if (entity._ownerRegistry == this) {
+			entity._ownerRegistry = nullptr;
+		}
 		if (iterator != entities.end()) {
 			entities.erase(iterator);
 			++getTreeVersion();
-		}
-		if (entity._ownerRegistry == this) {
-			entity._ownerRegistry = nullptr;
 		}
 	}
 

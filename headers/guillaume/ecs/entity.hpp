@@ -295,11 +295,15 @@ namespace guillaume::ecs
 		 * exactly as setParent does, but without a parent `shared_ptr` and
 		 * without touching ownership. EntityRegistry::addEntity uses it when
 		 * the owning registry is itself an entity, so that ownership and the
-		 * hierarchy stay one tree.
+		 * hierarchy stay one tree. Like setParent, it rejects a link that
+		 * would make a cycle: an entity cannot be its own parent or go under
+		 * one of its descendants.
 		 * @param parentIdentifier The parent identifier, or
 		 * Entity::InvalidIdentifier to detach the entity.
 		 * @param layer The new layer of the entity.
 		 * @return Reference to this entity, for chaining.
+		 * @throws std::invalid_argument When the parent is the entity itself
+		 * or one of its descendants. The tree is left as it was.
 		 */
 		Entity &setParentIdentifier(Entity::Identifier parentIdentifier,
 									std::int32_t layer);

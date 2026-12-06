@@ -144,7 +144,9 @@ on it makes the child its hierarchy child and sets its layer, and
 parent therefore removes its children, traversal follows hierarchy order,
 and scene-level operations treat only entities without a hierarchy parent as
 roots. `EntityRegistryContainer` and `Scene` are not entities, so the
-entities they own directly are roots.
+entities they own directly are roots: adding to one detaches any hierarchy
+parent and resets the layer. Both `addEntity()` and `setParentIdentifier()`
+reject a link that would create a cycle.
 
 Containers such as `entities::SurfaceBase` and `entities::View` own their
 children as `ParentEntity` and record their identifiers in

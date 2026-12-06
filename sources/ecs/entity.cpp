@@ -179,17 +179,7 @@ namespace guillaume::ecs
 		const std::int32_t layer =
 			parent != nullptr ? parent->getLayer() + 1 : 0;
 
-		if (parent.get() == this) {
-			throw std::invalid_argument("An entity cannot be its own parent");
-		}
-		if (_hierarchyRegistry != nullptr) {
-			auto &registry = *_hierarchyRegistry;
-			if (isSelfOrAncestor(registry, _identifier, parentIdentifier)) {
-				throw std::invalid_argument(
-					"An entity cannot be parented to one of its descendants");
-			}
-		}
-		applyHierarchyParent(parentIdentifier, layer);
+		setParentIdentifier(parentIdentifier, layer);
 		_parent = parent;
 
 		if (parent == nullptr) {
@@ -209,6 +199,16 @@ namespace guillaume::ecs
 	Entity &Entity::setParentIdentifier(Entity::Identifier parentIdentifier,
 										std::int32_t layer)
 	{
+		if (parentIdentifier == _identifier) {
+			throw std::invalid_argument("An entity cannot be its own parent");
+		}
+		if (_hierarchyRegistry != nullptr) {
+			auto &registry = *_hierarchyRegistry;
+			if (isSelfOrAncestor(registry, _identifier, parentIdentifier)) {
+				throw std::invalid_argument(
+					"An entity cannot be parented to one of its descendants");
+			}
+		}
 		applyHierarchyParent(parentIdentifier, layer);
 		return *this;
 	}

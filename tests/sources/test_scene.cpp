@@ -101,10 +101,14 @@ namespace guillaume::tests
 				.setWidth(width)
 				.setHeight(height);
 
-			// Same two steps as EntityBuilderBase::registerEntity.
+			// The scene owns the entity as a root first. A plain parent is
+			// not a registry, so setParent only adds the hierarchy link
+			// afterwards; ownership stays with the scene.
 			entity->setSelf(entity);
-			entity->setParent(parent);
 			scene.addEntity(entity);
+			if (parent != nullptr) {
+				entity->setParent(parent);
+			}
 			return entity;
 		}
 	}	 // namespace
