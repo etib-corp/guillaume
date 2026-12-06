@@ -151,8 +151,6 @@ namespace guillaume::entities
 			.addComponent<components::IconButton>(getIdentifier())
 			.setVariant(variant)
 			.setSize(size);
-		setSignature(getSignature()
-					 | getSignatureFromTypes<components::IconButton>());
 		systems::IconButton::install(getComponentRegistry(), getIdentifier());
 		setSelectedIconGlyphName(selectedIconGlyphName);
 	}

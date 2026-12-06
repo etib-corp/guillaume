@@ -32,10 +32,11 @@ namespace guillaume::ecs
 	 * @brief The base class of a widget with children: an EntityFiller that
 	 * is also a ParentEntity.
 	 *
-	 * Like EntityFiller, the constructor sets the signature, creates one
-	 * default component of each listed type and attaches a
-	 * components::Hierarchy. In addition the entity owns child entities
-	 * (EntityRegistry::addEntity) and the systems reach them through it.
+	 * Like EntityFiller, the constructor attaches the entity to the registry,
+	 * creates one default component of each listed type (which sets the
+	 * signature bits) and attaches a components::Hierarchy. In addition the
+	 * entity owns child entities (EntityRegistry::addEntity) and the systems
+	 * reach them through it.
 	 *
 	 * @code
 	 * class Row:
@@ -94,8 +95,11 @@ namespace guillaume::ecs
 		 * @brief Destroy the entity object and release the children it
 		 * owns; components stay in the registry (see
 		 * EntityRegistry::removeEntity).
+		 *
+		 * The entity is detached from the registry first, so that adding a
+		 * component to its identifier later cannot touch a destroyed object.
 		 */
-		virtual ~ParentEntityFiller(void) = default;
+		virtual ~ParentEntityFiller(void) override;
 	};
 
 }	 // namespace guillaume::ecs

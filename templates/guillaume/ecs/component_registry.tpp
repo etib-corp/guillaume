@@ -63,11 +63,38 @@ namespace guillaume::ecs
 	}
 
 	template<InheritFromComponent ComponentType>
+	void ComponentRegistry::addSignatureBit(
+		const Entity::Identifier &entityIdentifier)
+	{
+		auto iterator = _entities.find(entityIdentifier);
+		if (iterator == _entities.end()) {
+			return;
+		}
+		Entity *entity = iterator->second;
+		entity->setSignature(entity->getSignature()
+							 | Entity::getSignatureFromTypes<ComponentType>());
+	}
+
+	template<InheritFromComponent ComponentType>
+	void ComponentRegistry::removeSignatureBit(
+		const Entity::Identifier &entityIdentifier)
+	{
+		auto iterator = _entities.find(entityIdentifier);
+		if (iterator == _entities.end()) {
+			return;
+		}
+		Entity *entity = iterator->second;
+		entity->setSignature(entity->getSignature()
+							 & ~Entity::getSignatureFromTypes<ComponentType>());
+	}
+
+	template<InheritFromComponent ComponentType>
 	void ComponentRegistry::registerComponent(
 		const Entity::Identifier &entityIdentifier)
 	{
 		auto &storage = getOrCreateStorage<ComponentType>();
 		storage.emplace(entityIdentifier);
+		addSignatureBit<ComponentType>(entityIdentifier);
 		getLogger().debug() << "Registered component of type "
 							<< utility::demangle<ComponentType>()
 							<< " for entity " << entityIdentifier;
@@ -91,7 +118,10 @@ namespace guillaume::ecs
 		const Entity::Identifier &entityIdentifier, Args &&...args)
 	{
 		auto &storage = getOrCreateStorage<ComponentType>();
-		return storage.emplace(entityIdentifier, std::forward<Args>(args)...);
+		auto &component =
+			storage.emplace(entityIdentifier, std::forward<Args>(args)...);
+		addSignatureBit<ComponentType>(entityIdentifier);
+		return component;
 	}
 
 	template<InheritFromComponent ComponentType>
@@ -125,6 +155,7 @@ namespace guillaume::ecs
 	{
 		auto &storage = getOrCreateStorage<ComponentType>();
 		storage.remove(entityIdentifier);
+		removeSignatureBit<ComponentType>(entityIdentifier);
 	}
 
 	template<InheritFromComponent ComponentType>

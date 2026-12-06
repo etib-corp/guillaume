@@ -53,5 +53,41 @@ namespace guillaume::ecs
 				storage->remove(entityIdentifier);
 			}
 		}
+		auto iterator = _entities.find(entityIdentifier);
+		if (iterator != _entities.end()) {
+			iterator->second->setSignature(Entity::Signature());
+		}
+	}
+
+	ComponentRegistry::~ComponentRegistry(void)
+	{
+		for (const auto &[identifier, entity]: _entities) {
+			(void)identifier;
+			if (entity != nullptr && entity->_signatureRegistry == this) {
+				entity->_signatureRegistry = nullptr;
+			}
+		}
+	}
+
+	void ComponentRegistry::attachEntity(Entity &entity)
+	{
+		if (entity._signatureRegistry != nullptr
+			&& entity._signatureRegistry != this) {
+			entity._signatureRegistry->detachEntity(entity);
+		}
+		_entities.insert_or_assign(entity.getIdentifier(), &entity);
+		entity._signatureRegistry = this;
+	}
+
+	void ComponentRegistry::detachEntity(Entity &entity)
+	{
+		auto iterator = _entities.find(entity.getIdentifier());
+		if (iterator == _entities.end() || iterator->second != &entity) {
+			return;
+		}
+		_entities.erase(iterator);
+		if (entity._signatureRegistry == this) {
+			entity._signatureRegistry = nullptr;
+		}
 	}
 }	 // namespace guillaume::ecs

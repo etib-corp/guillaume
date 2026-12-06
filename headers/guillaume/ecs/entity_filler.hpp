@@ -34,11 +34,12 @@ namespace guillaume::ecs
 	 * creates its components when it is constructed.
 	 *
 	 * The constructor does three things for the new entity:
-	 * 1. sets its signature to the listed component types, so the systems
-	 *    that need them visit it;
-	 * 2. creates one default component of each listed type in the registry;
-	 * 3. gives it a components::Hierarchy (added to the signature too), so
-	 *    Entity::setParent keeps the tree readable from components.
+	 * 1. attaches it to the registry, so the signature follows the
+	 *    components from then on;
+	 * 2. creates one default component of each listed type in the registry,
+	 *    each adding its bit to the signature;
+	 * 3. gives it a components::Hierarchy (whose bit joins the signature
+	 *    too), so Entity::setParent keeps the tree readable from components.
 	 *
 	 * @code
 	 * class Label:
@@ -58,8 +59,10 @@ namespace guillaume::ecs
 	 * @endcode
 	 *
 	 * Things to watch out for:
-	 * - A component added afterwards with ComponentRegistry::addComponent is
-	 *   not in the signature; add its bit with Entity::setSignature.
+	 * - A component added or removed afterwards with
+	 *   ComponentRegistry::addComponent or removeComponent updates the
+	 *   signature of the entity automatically, so systems see it on the next
+	 *   pass.
 	 * - The entity keeps a reference to the registry, which must outlive it.
 	 * - A widget that owns children derives from ParentEntityFiller instead.
 	 *
@@ -103,8 +106,11 @@ namespace guillaume::ecs
 		/**
 		 * @brief Destroy the entity object; its components stay in the
 		 * registry (see EntityRegistry::removeEntity).
+		 *
+		 * The entity is detached from the registry first, so that adding a
+		 * component to its identifier later cannot touch a destroyed object.
 		 */
-		virtual ~EntityFiller(void) = default;
+		virtual ~EntityFiller(void) override;
 	};
 
 }	 // namespace guillaume::ecs

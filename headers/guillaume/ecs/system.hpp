@@ -96,9 +96,11 @@ namespace guillaume::ecs
 	 *
 	 * Things to watch out for:
 	 * - The match uses Entity::getSignature, not the content of the
-	 *   ComponentRegistry. An entity that received a component through
-	 *   ComponentRegistry::addComponent is skipped until its signature has
-	 *   the bit (Entity::setSignature).
+	 *   ComponentRegistry. The registry keeps the signature in sync for an
+	 *   entity attached to it: addComponent and registerComponent set the
+	 *   bit, removeComponent and removeEntity clear it. A component added
+	 *   through the registry is therefore matched on the next pass, without
+	 *   a manual Entity::setSignature.
 	 * - The registries are bound only while routine() runs (or after
 	 *   bindComponentRegistry()). Outside of that, getComponent() and the
 	 *   registry getters throw `std::runtime_error`.
