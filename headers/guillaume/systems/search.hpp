@@ -87,13 +87,13 @@ namespace guillaume::systems
 		 * @brief Give a search field its accessibility role and make its
 		 * icons pressable.
 		 *
-		 * Sets the role of its components::Accessibility to Search, resets
-		 * its components::Elevation to level 0, then calls installIcon(),
+		 * Sets the role of its components::Accessibility to Search, writes
+		 * the level 0 elevation default once, then calls installIcon(),
 		 * installClearIcon() and installTrailingIcon(). Call it once, after
 		 * the entity has its components::Search, Overlay, TextField,
 		 * Elevation, Line, Accessibility, Layout, Transform, Bound, Color
-		 * and Borders. Set another elevation level after this call, not
-		 * before.
+		 * and Borders. applyVariant() reads the level on every pass, so a
+		 * level set after this call is kept.
 		 * @param componentRegistry The registry holding the components. It
 		 * is captured by the icon handlers and must outlive the entity.
 		 * @param entityIdentifier The search entity.
