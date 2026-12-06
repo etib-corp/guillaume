@@ -41,8 +41,9 @@ namespace guillaume::systems
 	 *
 	 * Runs in the Render phase on entities with Transform, Text and Color.
 	 * It reads the three and writes no component: its output is one engine
-	 * object per entity (a TextRenderable), rebuilt and uploaded every
-	 * frame.
+	 * object per entity (a TextRenderable). The object is rebuilt and
+	 * uploaded only when a component of the entity changed since the last
+	 * frame; an unchanged entity keeps its object without a new upload.
 	 * - components::Transform gives the pose the text is drawn at.
 	 * - components::Text gives the string, the font size and the font
 	 *   weight. The font file is chosen from the weight by

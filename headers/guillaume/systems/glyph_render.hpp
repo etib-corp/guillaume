@@ -47,8 +47,9 @@ namespace guillaume::systems
 	 * An icon is one character of the Material Symbols icon font, chosen by
 	 * name. This system runs in the Render phase on entities with Transform,
 	 * Bound, Glyph and Color. It writes no component: its output is one
-	 * engine object per entity (a TextRenderable), rebuilt and uploaded
-	 * every frame.
+	 * engine object per entity (a TextRenderable). The object is rebuilt and
+	 * uploaded only when a component of the entity changed since the last
+	 * frame; an unchanged entity keeps its object without a new upload.
 	 * - components::Transform gives the pose the icon is drawn at.
 	 * - components::Glyph gives the icon name and the font size.
 	 * - components::Color gives the icon color.

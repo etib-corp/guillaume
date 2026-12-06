@@ -105,6 +105,13 @@ namespace guillaume::systems
 			return;
 		}
 
+		// Nothing changed since the last upload: the engine object kept
+		// from the previous frame is still correct, so skip the rebuild.
+		if (keepIfUnchanged(getComponentRegistry().hasChanged(entityIdentifier),
+							entityIdentifier)) {
+			return;
+		}
+
 		getLogger().debug() << "Rendering glyph '" << glyphComponent.getName()
 							<< "' for entity " << entityIdentifier;
 

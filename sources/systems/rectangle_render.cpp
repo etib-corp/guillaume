@@ -75,6 +75,13 @@ namespace guillaume::systems
 			return;
 		}
 
+		// Nothing changed since the last upload: the engine object kept
+		// from the previous frame is still correct, so skip the rebuild.
+		if (keepIfUnchanged(getComponentRegistry().hasChanged(entityIdentifier),
+							entityIdentifier)) {
+			return;
+		}
+
 		const auto &transformComponent =
 			getComponent<components::Transform>(entityIdentifier);
 		const auto &boundComponent =
