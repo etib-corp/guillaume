@@ -34,6 +34,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -338,6 +339,41 @@ namespace guillaume::entities::tests
 						 .getComponent<components::StyleState>(
 							 list->getChildIdentifier(0, 1))
 						 .isEnabled());
+	}
+
+	TEST_F(TestList, ChildEntriesCannotHaveChildren)
+	{
+		ecs::ComponentRegistry registry;
+		auto list = makeList(registry, List::Variant::SingleLine, makeItems(2));
+
+		List::Item accordion;
+		accordion.headline = "Folders";
+		List::Item child;
+		child.headline	   = "Work";
+		child.children	   = makeItems(1);
+		accordion.children = { child };
+
+		EXPECT_THROW(list->setItems({ accordion }), std::invalid_argument);
+		// The list is refused whole: the previous entries are kept.
+		EXPECT_EQ(list->getItemCount(), 2U);
+	}
+
+	TEST_F(TestList, BuilderRejectsChildEntriesWithChildren)
+	{
+		ecs::ComponentRegistry registry;
+		ecs::EntityRegistryContainer entityRegistry;
+		List::Builder builder(registry, entityRegistry);
+
+		List::Item accordion;
+		accordion.headline = "Folders";
+		List::Item child;
+		child.headline	   = "Work";
+		child.children	   = makeItems(1);
+		accordion.children = { child };
+
+		EXPECT_THROW(
+			builder.makeList(nullptr, List::Variant::SingleLine, { accordion }),
+			std::invalid_argument);
 	}
 
 	TEST_F(TestList, ReplacingItemsRemovesThePreviousRows)
