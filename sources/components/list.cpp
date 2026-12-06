@@ -23,12 +23,35 @@
 #include "guillaume/components/list.hpp"
 
 #include <algorithm>
+#include <stdexcept>
 #include <utility>
 
 namespace guillaume::components
 {
 	namespace
 	{
+		/**
+		 * @brief Check that the entries keep to one accordion level.
+		 *
+		 * Every top-level entry may have children, but no child may have
+		 * children of its own: Material 3 lists do not nest accordions, and
+		 * rows deeper than one level are neither styled nor reachable.
+		 * @param items The entries to check.
+		 * @throws std::invalid_argument When a child entry has children.
+		 */
+		void validateAccordionDepth(const std::vector<List::Item> &items)
+		{
+			for (const auto &item: items) {
+				for (const auto &child: item.children) {
+					if (!child.children.empty()) {
+						throw std::invalid_argument(
+							"List::setItems: an accordion supports one level "
+							"of children; a child item must not have children");
+					}
+				}
+			}
+		}
+
 		/**
 		 * @brief Compare two entries, ignoring their press handlers.
 		 * @param left The first entry.
@@ -81,6 +104,8 @@ namespace guillaume::components
 
 	List &List::setItems(std::vector<Item> items)
 	{
+		validateAccordionDepth(items);
+
 		const bool same = std::equal(_items.begin(), _items.end(),
 									 items.begin(), items.end(), sameItem);
 

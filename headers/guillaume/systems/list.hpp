@@ -52,10 +52,12 @@ namespace guillaume::systems
 	 *
 	 * An entry is named by its components::List::Path: `{2}` is the third
 	 * top-level entry, `{2, 0}` the first child of that entry. An entry with
-	 * children is an accordion. Only the direct children of an expanded
-	 * top-level accordion are shown. The other nested rows are not
-	 * destroyed: they are left out of the layout, painted transparent and
-	 * disabled.
+	 * children is an accordion. One accordion level is the limit: only
+	 * top-level entries may have children, because entities::List refuses
+	 * deeper entries. Only the direct children of an expanded top-level
+	 * accordion are shown; rows deeper than that, which only a hand-built
+	 * components::List::Row can describe, are not destroyed: they are left
+	 * out of the layout, painted transparent and disabled.
 	 *
 	 * @code
 	 * systems::List::install(registry, list);        // rows become pressable

@@ -81,7 +81,10 @@ namespace guillaume::entities
 	 *   icon, a column with the headline over the supporting text, and an
 	 *   optional trailing icon. An entry with children is an accordion: its
 	 *   trailing icon is a chevron and a press toggles it before calling
-	 *   its press handler.
+	 *   its press handler. Only top-level entries are accordions, with one
+	 *   level of children: a child entry must not have children, and
+	 *   setItems(), makeList() and buildEntity() throw
+	 *   std::invalid_argument when one does.
 	 * - The variant decides whether the supporting text shows and how high
 	 *   the pressable rows are: `SingleLine` hides the text and sizes the
 	 *   rows at 56 dp, `TwoLine` and `ThreeLine` show it and size them at
@@ -165,8 +168,13 @@ namespace guillaume::entities
 
 			/**
 			 * @brief Set the entries, replacing the ones set before.
+			 *
+			 * The entries are checked when the list is built, not here:
+			 * only top-level entries may have children.
 			 * @param items The entries, in display order. Default: none.
 			 * @return This builder, for chaining.
+			 * @throws std::invalid_argument From buildEntity() or makeList()
+			 * when an item nested under another one has children.
 			 */
 			Builder &withItems(const std::vector<Item> &items);
 
@@ -260,8 +268,14 @@ namespace guillaume::entities
 		 * Removes every row entity of the list and builds new ones, then
 		 * restyles at once. Row identifiers obtained before the call are
 		 * invalid afterwards, even for entries that did not change.
+		 *
+		 * Only top-level entries may have children: one accordion level is
+		 * the limit, and a list that nests deeper is refused before any row
+		 * is touched.
 		 * @param items The new entries, in display order.
 		 * @return This list, for chaining.
+		 * @throws std::invalid_argument When an item nested under another
+		 * one has children.
 		 */
 		List &setItems(const std::vector<Item> &items);
 

@@ -50,7 +50,9 @@ namespace guillaume::components
 	 * the rows-dirty flag and rebuilds them.
 	 *
 	 * An entry with children is an accordion: pressing it shows or hides
-	 * its children. Only top-level entries can be accordions.
+	 * its children. Only top-level entries are accordions: one level of
+	 * children is the limit, and setItems() throws std::invalid_argument
+	 * when a child entry has children of its own.
 	 *
 	 * @see systems::List, entities::List
 	 */
@@ -99,6 +101,10 @@ namespace guillaume::components
 			ItemKind kind { ItemKind::Item };	 ///< What the entry is.
 			std::vector<Item> children {};		 ///< Rows shown under this one
 												 ///< while it is expanded.
+												 ///< One accordion level only;
+												 ///< a child item must not
+												 ///< have children. setItems()
+												 ///< throws otherwise.
 			bool expanded { false };	///< True while an accordion shows
 										///< its children.
 		};
@@ -228,8 +234,13 @@ namespace guillaume::components
 		 * (children included), because handlers cannot be compared. The
 		 * rows are left as they are: whoever owns the row entities rebuilds
 		 * them.
+		 *
+		 * The entries are checked before they are stored: only top-level
+		 * entries may have children, and a refused list replaces nothing.
 		 * @param items The new entries, from top to bottom.
 		 * @return This component, for chaining.
+		 * @throws std::invalid_argument When an item nested under another
+		 * one has children.
 		 */
 		List &setItems(std::vector<Item> items);
 
