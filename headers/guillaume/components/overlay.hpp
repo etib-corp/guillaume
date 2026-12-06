@@ -64,8 +64,8 @@ namespace guillaume::components
 			std::function<void(void)>;	  ///< Callback run on dismissal.
 
 		private:
-		bool _visible { false };	///< Whether the overlay is shown.
-		bool _modal { true };		///< Whether the overlay is modal.
+		bool _visible { false };	   ///< Whether the overlay is shown.
+		bool _modal { true };		   ///< Whether the overlay is modal.
 		bool _inputOwner { false };	   ///< Whether this overlay currently owns
 									   ///< input; written by systems::Overlay.
 		bool _dismissOnOutsideClick {
