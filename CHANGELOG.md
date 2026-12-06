@@ -9,6 +9,8 @@ Versions follow the calendar scheme described in
 
 ## [Unreleased]
 
+## [2026.6.7] - 2026-12-06
+
 ## [2026.6.6] - 2026-12-06
 
 ## [2026.6.5] - 2026-12-06
