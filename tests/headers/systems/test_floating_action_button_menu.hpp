@@ -65,6 +65,9 @@ namespace guillaume::systems::tests
 			20, 30
 		};	  ///< Its action buttons.
 		std::vector<int> _clicks { 0, 0 };	  ///< Clicks per action.
+		bool _openDuringFirstAction {
+			true
+		};	  ///< Whether the menu was open in the first action.
 		guillaume::systems::FloatingActionButtonMenu
 			_system;	///< System under test.
 
@@ -81,6 +84,7 @@ namespace guillaume::systems::tests
 				.setActions({
 					{ "", "edit",
 					  [this]() {
+						  _openDuringFirstAction = menu().isOpen();
 						  ++_clicks[0];
 					  } },
 					{ "", "share",
