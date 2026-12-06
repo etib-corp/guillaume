@@ -61,6 +61,13 @@ namespace guillaume::ecs
 	}
 
 	template<InheritFromComponent ComponentType>
+	const typename ComponentStorage<ComponentType>::Storage &
+		ComponentStorage<ComponentType>::components(void) const noexcept
+	{
+		return _components;
+	}
+
+	template<InheritFromComponent ComponentType>
 	void ComponentStorage<ComponentType>::remove(
 		const Entity::Identifier &entityIdentifier)
 	{

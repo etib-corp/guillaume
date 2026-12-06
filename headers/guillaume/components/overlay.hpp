@@ -45,10 +45,17 @@ namespace guillaume::components
 	 * calls the dismiss handler. Setting a shown overlay invisible by hand
 	 * closes it on the next frame without calling the handler.
 	 *
+	 * systems::Overlay also names the topmost visible modal overlay as the
+	 * input owner. The input systems read that flag through
+	 * systems::isInteractive: while an overlay owns input, only that overlay
+	 * and its descendants accept pointer and hand input. Keyboard focus is
+	 * not affected.
+	 *
 	 * The component holds no drawing state: it is up to the widget system
 	 * to draw a hidden overlay transparent.
 	 *
-	 * @see systems::Overlay, components::Dialog, components::Menu
+	 * @see systems::Overlay, systems::isInteractive, components::Dialog,
+	 * components::Menu
 	 */
 	class Overlay: public ecs::Component
 	{
@@ -59,6 +66,8 @@ namespace guillaume::components
 		private:
 		bool _visible { false };	///< Whether the overlay is shown.
 		bool _modal { true };		///< Whether the overlay is modal.
+		bool _inputOwner { false };	   ///< Whether this overlay currently owns
+									   ///< input; written by systems::Overlay.
 		bool _dismissOnOutsideClick {
 			true
 		};	  ///< Whether an outside click dismisses the overlay.
@@ -110,12 +119,36 @@ namespace guillaume::components
 		 * rest of the interface is used) or not.
 		 *
 		 * The flag is a declaration made by the widget system: a dialog is
-		 * modal, a snackbar or a tooltip is not. Marks the component
-		 * changed only when the flag differs.
+		 * modal, a snackbar or a tooltip is not. A modal overlay that is
+		 * visible becomes the input owner, so the input systems ignore
+		 * entities outside its subtree. Marks the component changed only
+		 * when the flag differs.
 		 * @param modal True for a modal overlay.
 		 * @return This component, for chaining.
 		 */
 		Overlay &setModal(bool modal);
+
+		/**
+		 * @brief Tell whether this overlay currently owns input.
+		 *
+		 * At most one overlay owns input: the topmost visible modal one.
+		 * While an overlay owns input, systems::isInteractive refuses every
+		 * entity outside its subtree. Written by systems::Overlay; read by
+		 * the input systems.
+		 * @return True when this overlay owns input.
+		 */
+		bool isInputOwner(void) const;
+
+		/**
+		 * @brief Name this overlay as the input owner, or release it.
+		 *
+		 * Internal to systems::Overlay, which keeps the flag on the
+		 * topmost visible modal overlay only. Does not mark the component
+		 * changed: it is input routing state, not widget state.
+		 * @param owner True to make this overlay the input owner.
+		 * @return This component, for chaining.
+		 */
+		Overlay &setInputOwner(bool owner);
 
 		/**
 		 * @brief Tell whether a click outside the overlay dismisses it.

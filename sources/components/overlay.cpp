@@ -57,6 +57,17 @@ namespace guillaume::components
 		return *this;
 	}
 
+	bool Overlay::isInputOwner(void) const
+	{
+		return _inputOwner;
+	}
+
+	Overlay &Overlay::setInputOwner(bool owner)
+	{
+		_inputOwner = owner;
+		return *this;
+	}
+
 	bool Overlay::dismissesOnOutsideClick(void) const
 	{
 		return _dismissOnOutsideClick;

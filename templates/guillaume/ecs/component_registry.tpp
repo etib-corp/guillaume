@@ -107,6 +107,19 @@ namespace guillaume::ecs
 	}
 
 	template<InheritFromComponent ComponentType>
+	const ComponentStorage<ComponentType> *
+		ComponentRegistry::getComponentStorage(void) const noexcept
+	{
+		const std::type_index typeIndex(typeid(ComponentType));
+		auto iterator = _storages.find(typeIndex);
+		if (iterator == _storages.end()) {
+			return nullptr;
+		}
+		return static_cast<const ComponentStorage<ComponentType> *>(
+			iterator->second.get());
+	}
+
+	template<InheritFromComponent ComponentType>
 	void ComponentRegistry::removeComponent(
 		const Entity::Identifier &entityIdentifier)
 	{

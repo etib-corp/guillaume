@@ -225,6 +225,22 @@ namespace guillaume::ecs
 		bool hasComponent(const Entity::Identifier &entityIdentifier) const;
 
 		/**
+		 * @brief Get the storage of a component type, read-only.
+		 *
+		 * Unlike the other accessors, this does not create the storage when
+		 * no component of that type was ever used: it returns nullptr. It
+		 * lets a system read every component of a type without knowing the
+		 * entity identifiers, for example to find the overlay that owns
+		 * input.
+		 * @tparam ComponentType The component type the storage holds.
+		 * @return Pointer to the storage, or nullptr when no component of
+		 * that type exists.
+		 */
+		template<InheritFromComponent ComponentType>
+		const ComponentStorage<ComponentType> *
+			getComponentStorage(void) const noexcept;
+
+		/**
 		 * @brief Delete one component of an entity. Does nothing when the
 		 * entity does not have it.
 		 * @tparam ComponentType The component type to remove.
