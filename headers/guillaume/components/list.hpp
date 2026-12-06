@@ -60,8 +60,10 @@ namespace guillaume::components
 		/**
 		 * @brief Number of text lines a row is meant for.
 		 *
-		 * SingleLine hides the supporting text; TwoLine and ThreeLine both
-		 * show it.
+		 * SingleLine hides the supporting text and gives pressable rows the
+		 * 56 dp Material 3 height; TwoLine and ThreeLine both show it and
+		 * give them 72 dp and 88 dp. Subheaders and dividers keep their own
+		 * heights.
 		 */
 		enum class Variant { SingleLine, TwoLine, ThreeLine };
 
@@ -160,6 +162,15 @@ namespace guillaume::components
 
 		/// Default width of a list, in dp.
 		static constexpr float DefaultWidth = 360.0f;
+
+		/// Height of a SingleLine pressable row, in dp.
+		static constexpr float SingleLineHeight = 56.0f;
+
+		/// Height of a TwoLine pressable row, in dp.
+		static constexpr float TwoLineHeight = 72.0f;
+
+		/// Height of a ThreeLine pressable row, in dp.
+		static constexpr float ThreeLineHeight = 88.0f;
 
 		/// Size of the leading and trailing icons, in dp.
 		static constexpr float IconSize = 24.0f;

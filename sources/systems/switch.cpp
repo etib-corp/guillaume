@@ -141,6 +141,7 @@ namespace guillaume::systems
 		const auto layer = Layout::layerOf(componentRegistry, entityIdentifier);
 		const auto thumb = config.getThumb();
 		const auto label = config.getLabelEntity();
+		const bool withIcon = config.getVariant() == Variant::WithIcon;
 
 		// Placement: the thumb slides along the track, the icon stays
 		// centered on the thumb, the label sits beside the track.
@@ -203,11 +204,17 @@ namespace guillaume::systems
 						 : (disabled ? disabledContainerColor()
 									 : schemeColor(SchemeColorRole::Outline)));
 
-		colorChild(componentRegistry, config.getIcon(),
-				   disabled
+		// Material 3: the thumb icon belongs to the WithIcon variant. On
+		// Enabled and Disabled the icon child may exist (a glyph was
+		// given), but it is not drawn.
+		colorChild(
+			componentRegistry, config.getIcon(),
+			!withIcon
+				? transparentColor()
+				: (disabled
 					   ? disabledContentColor()
 					   : schemeColor(on ? SchemeColorRole::OnPrimary
-										: SchemeColorRole::OnSurfaceVariant));
+										: SchemeColorRole::OnSurfaceVariant)));
 		colorChild(componentRegistry, label,
 				   disabled ? disabledContentColor()
 							: schemeColor(SchemeColorRole::OnSurface));

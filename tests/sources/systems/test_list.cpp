@@ -66,7 +66,7 @@ namespace guillaume::systems::tests
 			240.0f);
 	}
 
-	TEST_F(TestListSystem, RowHeightFollowsItsContent)
+	TEST_F(TestListSystem, SingleLineRowUsesTheM3Height)
 	{
 		_system.update(_entity);
 
@@ -74,8 +74,9 @@ namespace guillaume::systems::tests
 		const auto &content =
 			_registry.getComponent<components::Bound>(_inboxContent);
 
-		// One 24 dp line plus the 16 dp M3 padding on both edges.
+		// One 24 dp line, in a row fixed to the 56 dp M3 height.
 		EXPECT_FLOAT_EQ(content.getHeight(), 24.0f);
+		EXPECT_FLOAT_EQ(row.getHeight(), components::List::SingleLineHeight);
 		EXPECT_FLOAT_EQ(row.getHeight(), 56.0f);
 		EXPECT_FLOAT_EQ(row.getWidth(), components::List::DefaultWidth);
 		EXPECT_EQ(laidOut(_inbox), (Ids { _inboxLead, _inboxAction }));
@@ -103,9 +104,10 @@ namespace guillaume::systems::tests
 		EXPECT_EQ(laidOut(_inboxContent), (Ids { _inboxTitle, _inboxDetails }));
 		EXPECT_EQ(colorOf(_inboxDetails),
 				  getActiveColor(SchemeColorRole::OnSurfaceVariant));
+		// TwoLine uses the 72 dp M3 height rather than the content height.
 		EXPECT_FLOAT_EQ(
 			_registry.getComponent<components::Bound>(_inbox).getHeight(),
-			24.0f + 20.0f + 2.0f * theme::SpacingScale::get(4));
+			72.0f);
 	}
 
 	TEST_F(TestListSystem, TrailingIconSpreadsTheRow)

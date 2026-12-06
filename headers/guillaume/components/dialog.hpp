@@ -59,8 +59,8 @@ namespace guillaume::components
 		 * systems::Dialog treats two of them specially. A Confirmation
 		 * dialog shows an "info" icon when no icon is set. A FullScreen
 		 * dialog has a fixed height, square corners and no backdrop, and a
-		 * click outside does not dismiss it. Alert and Simple are styled
-		 * alike.
+		 * click outside does not dismiss it. Simple is an alias of Alert:
+		 * both are the default look.
 		 */
 		enum class Variant { Alert, Simple, Confirmation, FullScreen };
 

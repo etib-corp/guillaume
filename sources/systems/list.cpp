@@ -62,6 +62,24 @@ namespace guillaume::systems
 		constexpr float AccordionInset = 40.0f;
 
 		/**
+		 * @brief Height of the pressable rows of a variant.
+		 * @param variant The list variant.
+		 * @return The Material 3 row height, in dp.
+		 */
+		constexpr float rowHeight(Variant variant)
+		{
+			switch (variant) {
+				case Variant::TwoLine:
+					return components::List::TwoLineHeight;
+				case Variant::ThreeLine:
+					return components::List::ThreeLineHeight;
+				case Variant::SingleLine:
+				default:
+					return components::List::SingleLineHeight;
+			}
+		}
+
+		/**
 		 * @brief Append an identifier to a child list, when it names an
 		 * entity.
 		 * @param children The child list.
@@ -220,13 +238,14 @@ namespace guillaume::systems
 		 * @param row The row.
 		 * @param item Its entry, or nullptr when the rows are stale.
 		 * @param width The list width.
+		 * @param height The fixed height of the pressable rows, in dp.
 		 * @param depth Nesting depth of the row (0 for a top-level row).
 		 * @param hidden Whether the row is folded away.
 		 * @param showSupporting Whether the variant shows the description.
 		 */
 		void configureRow(ecs::ComponentRegistry &registry, const Row &row,
-						  const Item *item, float width, std::size_t depth,
-						  bool hidden, bool showSupporting)
+						  const Item *item, float width, float height,
+						  std::size_t depth, bool hidden, bool showSupporting)
 		{
 			const bool accordion = item != nullptr && !item->children.empty();
 
@@ -274,6 +293,7 @@ namespace guillaume::systems
 					.setPadding(RowPadding)
 					.setSpacing(RowSpacing)
 					.setFixedWidth(width)
+					.setFixedHeight(height)
 					.setChildren(rowChildren);
 				configureGroup(registry, row.lead,
 							   components::Layout::Axis::Horizontal, RowSpacing,
@@ -325,12 +345,13 @@ namespace guillaume::systems
 					? &item->children[index]
 					: nullptr;
 				configureRow(registry, row.children[index], child, width,
-							 depth + 1, childrenHidden, showSupporting);
+							 height, depth + 1, childrenHidden, showSupporting);
 			}
 		}
 
 		/**
-		 * @brief Size a row from its content, innermost container first.
+		 * @brief Size a row at its fixed width and variant height, innermost
+		 * container first.
 		 * @param registry The registry holding the components.
 		 * @param row The row.
 		 */
@@ -497,6 +518,7 @@ namespace guillaume::systems
 		const auto &rows		  = list.getRows();
 		const auto &items		  = list.getItems();
 		const bool showSupporting = list.getVariant() != Variant::SingleLine;
+		const float height		  = rowHeight(list.getVariant());
 
 		auto &layout = componentRegistry.getComponent<components::Layout>(
 			entityIdentifier);
@@ -525,7 +547,7 @@ namespace guillaume::systems
 			const auto &row	 = rows[index];
 			const Item *item = index < items.size() ? &items[index] : nullptr;
 
-			configureRow(componentRegistry, row, item, width, 0, false,
+			configureRow(componentRegistry, row, item, width, height, 0, false,
 						 showSupporting);
 
 			if (row.entity != ecs::Entity::InvalidIdentifier) {

@@ -59,8 +59,12 @@ namespace guillaume::components
 	{
 		public:
 		/**
-		 * @brief Kind of menu. It is stored for the application; the menu
-		 * system styles and places every kind alike.
+		 * @brief Kind of menu, stored as a hint for the application.
+		 *
+		 * Dropdown and Context describe how the application opens the
+		 * menu, not how it looks: the menu system styles and places every
+		 * kind alike. Cascading is reserved for submenus and is not
+		 * implemented. Mode is the visual axis (Elevated or Flat).
 		 */
 		enum class Variant { Dropdown, Context, Cascading };
 

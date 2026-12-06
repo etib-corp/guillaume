@@ -78,8 +78,9 @@ namespace guillaume::entities
 	 * - The icon and the label are created only at construction, when
 	 *   their text is not empty. setLabel() changes the text of an
 	 *   existing label but does not create one.
-	 * - The icon is shown whenever a glyph name is given, whatever the
-	 *   variant: `WithIcon` is styled like `Enabled`.
+	 * - The icon is drawn only in the `WithIcon` variant. `Enabled` and
+	 *   `Disabled` colour the icon child transparent even when a glyph
+	 *   name built it.
 	 * - The Bound of the switch is its track (52 x 32 dp with the builder
 	 *   defaults). The label is drawn `LabelGap` dp to the right of it,
 	 *   outside the Bound, so a parent layout does not reserve room for
@@ -99,8 +100,9 @@ namespace guillaume::entities
 			components::HandButtonInteraction, components::Switch>
 	{
 		public:
-		/// Whether the switch reacts to input: `Enabled`, `Disabled`
-		/// (dimmed, ignores input) or `WithIcon` (styled like `Enabled`).
+		/// Whether the switch reacts to input and draws its thumb icon:
+		/// `Enabled`, `Disabled` (dimmed, ignores input) or `WithIcon`
+		/// (draws the icon, styled like `Enabled`).
 		using Variant = components::Switch::Variant;
 
 		/**
@@ -166,7 +168,8 @@ namespace guillaume::entities
 			Builder &withChecked(bool checked);
 
 			/**
-			 * @brief Draw an icon on the thumb.
+			 * @brief Give the thumb an icon, drawn in the `WithIcon`
+			 * variant.
 			 * @param iconGlyph The Material Symbols name of the icon, such
 			 * as `"check"`. Empty by default, which builds no icon.
 			 * @return Reference to this builder for chaining.

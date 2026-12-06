@@ -43,11 +43,12 @@ namespace guillaume::systems
 	 * - **Writes** on the list: components::Layout (vertical stack, child
 	 *   list, a default width of components::List::DefaultWidth when none
 	 *   is fixed), components::Color and components::Borders.
-	 * - **Writes** on each row: the Layout of the row, of its leading group
-	 *   and of its content column, its enabled state, its Accessibility
-	 *   label, hint and expanded state, the chevron Glyph of an accordion,
-	 *   and the Color of the row, its texts and its icons. Rows are then
-	 *   sized and placed through systems::Layout::apply.
+	 * - **Writes** on each row: the Layout of the row (fixed width and the
+	 *   variant height), of its leading group and of its content column,
+	 *   its enabled state, its Accessibility label, hint and expanded
+	 *   state, the chevron Glyph of an accordion, and the Color of the row,
+	 *   its texts and its icons. Rows are then sized and placed through
+	 *   systems::Layout::apply.
 	 *
 	 * An entry is named by its components::List::Path: `{2}` is the third
 	 * top-level entry, `{2, 0}` the first child of that entry. An entry with
@@ -122,8 +123,12 @@ namespace guillaume::systems
 		 *
 		 * Every row is configured and colored, including the folded ones.
 		 * The layout children of the list are its top-level rows, each
-		 * followed by its children while it is an expanded accordion. The
-		 * SingleLine variant hides the supporting text of every row.
+		 * followed by its children while it is an expanded accordion.
+		 * Pressable rows are given the height of the variant
+		 * (components::List::SingleLineHeight, TwoLineHeight or
+		 * ThreeLineHeight); subheaders and dividers keep their own heights.
+		 * The SingleLine variant hides the supporting text of every row;
+		 * TwoLine and ThreeLine show it.
 		 * @param componentRegistry The registry holding the components.
 		 * @param entityIdentifier The list entity.
 		 * @throws ecs::EntityComponentNotFoundException When the entity lacks

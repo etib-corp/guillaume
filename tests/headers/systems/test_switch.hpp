@@ -47,6 +47,7 @@ namespace guillaume::systems::tests
 		ecs::Entity::Identifier _entity { 1 };	  ///< Widget under test.
 		ecs::Entity::Identifier _label { 2 };	  ///< Its label child.
 		ecs::Entity::Identifier _mark { 3 };	  ///< Its glyph/dot/thumb.
+		ecs::Entity::Identifier _icon { 4 };	  ///< Its thumb icon child.
 		guillaume::systems::Switch _system;		  ///< System under test.
 
 		void SetUp(void) override
@@ -64,6 +65,7 @@ namespace guillaume::systems::tests
 			_registry.addComponent<components::Value>(_entity);
 			_registry.addComponent<components::Switch>(_entity)
 				.setThumb(_mark)
+				.setIcon(_icon)
 				.setLabelEntity(_label);
 			_registry.getComponent<components::Bound>(_entity).setWidth(52.0f);
 			_registry.addComponent<components::Transform>(_label);
@@ -76,6 +78,11 @@ namespace guillaume::systems::tests
 				.setWidth(10.0f)
 				.setHeight(10.0f);
 			_registry.addComponent<components::Color>(_mark);
+			_registry.addComponent<components::Transform>(_icon);
+			_registry.addComponent<components::Bound>(_icon)
+				.setWidth(10.0f)
+				.setHeight(10.0f);
+			_registry.addComponent<components::Color>(_icon);
 
 			guillaume::systems::Switch::install(_registry, _entity);
 			_system.bindComponentRegistry(_registry);
