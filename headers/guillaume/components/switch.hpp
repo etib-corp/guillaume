@@ -60,8 +60,9 @@ namespace guillaume::components
 		 *
 		 * Enabled is the regular look. Disabled greys the switch, using the
 		 * Material 3 disabled track and outline colors, and makes it ignore
-		 * presses. WithIcon is the variant of a switch whose thumb carries
-		 * an icon; it is styled like Enabled.
+		 * presses. Neither draws the thumb icon, even when a glyph name is
+		 * set. WithIcon draws that icon; the rest of the switch is styled
+		 * like Enabled.
 		 */
 		enum class Variant { Enabled, Disabled, WithIcon };
 
@@ -135,7 +136,8 @@ namespace guillaume::components
 		 *
 		 * Marks the component changed when the name differs. The widget
 		 * class reads it when it creates the icon child; an empty name
-		 * creates none.
+		 * creates none. The system draws the icon in the `WithIcon` variant
+		 * only.
 		 * @param glyph The glyph name in the icon font.
 		 * @return This component, for chaining.
 		 */

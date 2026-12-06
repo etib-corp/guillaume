@@ -105,6 +105,10 @@ namespace guillaume::systems
 		 *   when off, components::Switch::ThumbInset from the edge;
 		 *   OnPrimary when on, Outline when off. Its icon stays centered
 		 *   on it.
+		 * - Thumb icon: colored only in the `WithIcon` variant (OnPrimary
+		 *   when on, OnSurfaceVariant when off, and the disabled content
+		 *   color when disabled). In `Enabled` and `Disabled` the icon
+		 *   child is transparent even when it exists.
 		 * - Track: Primary and no outline when on, SurfaceVariant with an
 		 *   Outline border when off.
 		 * - Label: to the right of the track, after

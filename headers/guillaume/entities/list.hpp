@@ -82,13 +82,16 @@ namespace guillaume::entities
 	 *   optional trailing icon. An entry with children is an accordion: its
 	 *   trailing icon is a chevron and a press toggles it before calling
 	 *   its press handler.
-	 * - The variant only decides whether the supporting text shows:
-	 *   `SingleLine` hides it, `TwoLine` and `ThreeLine` show it.
+	 * - The variant decides whether the supporting text shows and how high
+	 *   the pressable rows are: `SingleLine` hides the text and sizes the
+	 *   rows at 56 dp, `TwoLine` and `ThreeLine` show it and size them at
+	 *   72 dp and 88 dp (the Material 3 heights).
 	 * - Indexes are positions among the top-level entries, from 0;
 	 *   subheaders and dividers count.
 	 * - The width is the fixed width of the surface configuration, in dp
 	 *   (components::List::DefaultWidth, 360 dp, with the Builder
-	 *   defaults); the row heights follow their content. The list's layout,
+	 *   defaults). Pressable rows get the fixed height of the variant;
+	 *   subheaders and dividers keep their own heights. The list's layout,
 	 *   color and corners are overwritten each frame.
 	 * - The list is the entity registry that owns its rows. setItems()
 	 *   removes every row, builds the new ones and calls the system's
@@ -153,8 +156,9 @@ namespace guillaume::entities
 			/**
 			 * @brief Set the variant.
 			 * @param variant `SingleLine` (the default) hides the
-			 * supporting text of the rows; `TwoLine` and `ThreeLine` show
-			 * it.
+			 * supporting text of the rows and gives them the 56 dp height;
+			 * `TwoLine` and `ThreeLine` show it and give them 72 dp and
+			 * 88 dp.
 			 * @return This builder, for chaining.
 			 */
 			Builder &withVariant(Variant variant);
@@ -238,7 +242,8 @@ namespace guillaume::entities
 		 * The existing rows and their identifiers are left untouched, so
 		 * identifiers obtained before the call stay valid.
 		 * @param variant `SingleLine` hides the supporting text of the
-		 * rows; `TwoLine` and `ThreeLine` show it.
+		 * rows and sizes them at 56 dp; `TwoLine` and `ThreeLine` show it
+		 * and size them at 72 dp and 88 dp.
 		 * @return This list, for chaining.
 		 */
 		List &setVariant(Variant variant);

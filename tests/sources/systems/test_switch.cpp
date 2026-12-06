@@ -127,6 +127,41 @@ namespace guillaume::systems::tests
 			getActiveColor(SchemeColorRole::Outline));
 	}
 
+	TEST_F(TestSwitchSystem, EnabledAndDisabledDoNotDrawTheIcon)
+	{
+		_registry.getComponent<components::Switch>(_entity).setVariant(
+			Variant::Enabled);
+		_system.update(_entity);
+		EXPECT_EQ(_registry.getComponent<components::Color>(_icon).getColor(),
+				  style::transparentColor());
+
+		_registry.getComponent<components::Switch>(_entity).setVariant(
+			Variant::Disabled);
+		_system.update(_entity);
+		EXPECT_EQ(_registry.getComponent<components::Color>(_icon).getColor(),
+				  style::transparentColor());
+	}
+
+	TEST_F(TestSwitchSystem, WithIconOffGivesTheIconTheOnSurfaceVariantColor)
+	{
+		_registry.getComponent<components::Switch>(_entity).setVariant(
+			Variant::WithIcon);
+		_system.update(_entity);
+
+		EXPECT_EQ(_registry.getComponent<components::Color>(_icon).getColor(),
+				  getActiveColor(SchemeColorRole::OnSurfaceVariant));
+	}
+
+	TEST_F(TestSwitchSystem, WithIconOnGivesTheIconTheOnPrimaryColor)
+	{
+		_registry.getComponent<components::Switch>(_entity).setVariant(
+			Variant::WithIcon);
+		guillaume::systems::Switch::setChecked(_registry, _entity, true);
+
+		EXPECT_EQ(_registry.getComponent<components::Color>(_icon).getColor(),
+				  getActiveColor(SchemeColorRole::OnPrimary));
+	}
+
 	TEST_F(TestSwitchSystem, LabelIsPlacedBesideTheTrack)
 	{
 		_system.update(_entity);

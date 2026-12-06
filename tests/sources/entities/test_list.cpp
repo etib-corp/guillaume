@@ -95,23 +95,36 @@ namespace guillaume::entities::tests
 		ecs::ComponentRegistry registry;
 		auto list = makeList(registry, List::Variant::SingleLine, makeItems(2));
 
-		// Heights follow the content: each row is its content column plus
-		// the 16 dp M3 padding on both edges.
-		float rows = 0.0f;
+		// Every pressable row takes the 56 dp M3 height, whatever its
+		// content.
 		for (std::size_t index = 0; index < 2; ++index) {
-			const auto &row = registry.getComponent<components::Bound>(
-				list->getItemIdentifier(index));
-			const auto &content = registry.getComponent<components::Bound>(
-				list->getContentIdentifier(index));
-			EXPECT_FLOAT_EQ(row.getHeight(),
-							content.getHeight()
-								+ 2.0f * theme::SpacingScale::get(4));
-			rows += row.getHeight();
+			EXPECT_FLOAT_EQ(registry
+								.getComponent<components::Bound>(
+									list->getItemIdentifier(index))
+								.getHeight(),
+							56.0f);
 		}
 
 		const auto &bound =
 			registry.getComponent<components::Bound>(list->getIdentifier());
-		EXPECT_FLOAT_EQ(bound.getHeight(), rows);
+		EXPECT_FLOAT_EQ(bound.getHeight(), 112.0f);
+	}
+
+	TEST_F(TestList, VariantSetsTheM3RowHeight)
+	{
+		ecs::ComponentRegistry registry;
+		auto items			= makeItems(1);
+		items[0].supporting = "Details";
+		auto list			= makeList(registry, List::Variant::TwoLine, items);
+		const auto row		= list->getItemIdentifier(0);
+
+		EXPECT_FLOAT_EQ(
+			registry.getComponent<components::Bound>(row).getHeight(), 72.0f);
+
+		list->setVariant(List::Variant::ThreeLine);
+
+		EXPECT_FLOAT_EQ(
+			registry.getComponent<components::Bound>(row).getHeight(), 88.0f);
 	}
 
 	TEST_F(TestList, ItemCountMatchesInput)
