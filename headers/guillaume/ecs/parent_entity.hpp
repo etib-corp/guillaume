@@ -39,13 +39,16 @@ namespace guillaume::ecs
 	 * and are reached by the systems through it; removing it with
 	 * EntityRegistry::removeEntity removes them too.
 	 *
+	 * Ownership and the parent hierarchy are one tree: ParentEntity tells
+	 * addEntity its own identifier and layer, so a child added to it becomes
+	 * its components::Hierarchy child at the next layer.
+	 *
 	 * @code
-	 * child->setParent(parent);	   // parent is a shared_ptr<ParentEntity>
-	 * parent->addEntity(child);
+	 * parent->addEntity(child);	  // ownership, parent link and layer
+	 * child->setParent(parent);	  // transfers ownership to the parent
 	 * @endcode
 	 *
-	 * @note addEntity only records ownership. The parent link, the layer
-	 * and components::Hierarchy are set by Entity::setParent, so call both.
+	 * ParentEntityFiller supplies the components and the Hierarchy.
 	 * @see ParentEntityFiller
 	 * @see EntityRegistry
 	 */
@@ -71,6 +74,25 @@ namespace guillaume::ecs
 		 */
 		const std::vector<std::shared_ptr<Entity>> &
 			accessDirectEntities(void) const override;
+
+		public:
+		/**
+		 * @brief Get the identifier of this entity as the owner of its
+		 * children.
+		 *
+		 * addEntity uses it as the hierarchy parent of a child.
+		 * @return This entity's identifier.
+		 */
+		Entity::Identifier getOwnerIdentifier(void) const noexcept override;
+
+		/**
+		 * @brief Get this entity's layer, the one below which its children
+		 * sit.
+		 *
+		 * addEntity gives a child getOwnerLayer() + 1.
+		 * @return This entity's layer.
+		 */
+		std::int32_t getOwnerLayer(void) const noexcept override;
 	};
 
 }	 // namespace guillaume::ecs

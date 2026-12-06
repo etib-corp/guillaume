@@ -137,10 +137,19 @@ registry has one, and `ecs::Entity::setParent()` keeps it up to date, so a
 system can place children or compute depth from identifiers without the
 entity object. Systems treat it as read-only.
 
-Containers such as `entities::SurfaceBase` and `entities::View` only parent
-their children and record their identifiers in `components::Layout`; the
-entity registry owns the children, which is what makes removal, scene
-teardown and per-frame traversal work.
+The ownership tree and the parent hierarchy are the same tree. A
+`ParentEntity` is both an entity and a registry: `EntityRegistry::addEntity`
+on it makes the child its hierarchy child and sets its layer, and
+`ecs::Entity::setParent()` on it transfers ownership to it. Removing a
+parent therefore removes its children, traversal follows hierarchy order,
+and scene-level operations treat only entities without a hierarchy parent as
+roots. `EntityRegistryContainer` and `Scene` are not entities, so the
+entities they own directly are roots.
+
+Containers such as `entities::SurfaceBase` and `entities::View` own their
+children as `ParentEntity` and record their identifiers in
+`components::Layout`; ownership is what makes removal, scene teardown and
+per-frame traversal work.
 
 `entities::SurfaceBase`, the base of 20 widgets, already follows this: it has
 no configuration of its own (Transform, Color, Borders and Layout are the

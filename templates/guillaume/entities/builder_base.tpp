@@ -42,8 +42,14 @@ namespace guillaume::entities
 		auto entity = buildEntity();
 
 		if (entity != nullptr) {
+			entity->setSelf(entity);
 			entity->setParent(parent);
-			this->getEntityRegistry().addEntity(entity);
+			// setParent already handed the entity to the parent when the
+			// parent is an entity registry; only a non-registry parent, or
+			// no parent, leaves the registration to the builder's registry.
+			if (dynamic_cast<ecs::EntityRegistry *>(parent.get()) == nullptr) {
+				this->getEntityRegistry().addEntity(entity);
+			}
 		}
 
 		reset();

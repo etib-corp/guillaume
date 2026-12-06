@@ -56,8 +56,49 @@ namespace guillaume::ecs
 			throw std::invalid_argument(
 				"EntityRegistry::addEntity: pointer must not be nullptr");
 		}
+		if (entity->_ownerRegistry == this) {
+			return;
+		}
+		if (entity->_ownerRegistry != nullptr) {
+			entity->_ownerRegistry->releaseOwnership(*entity);
+		}
+
+		const Entity::Identifier ownerIdentifier = getOwnerIdentifier();
+		if (ownerIdentifier != Entity::InvalidIdentifier) {
+			entity->setParentIdentifier(ownerIdentifier, getOwnerLayer() + 1);
+		}
+
+		entity->_ownerRegistry = this;
+		entity->setSelf(entity);
 		accessDirectEntities().push_back(entity);
 		++getTreeVersion();
+	}
+
+	void EntityRegistry::releaseOwnership(Entity &entity)
+	{
+		auto &entities = accessDirectEntities();
+		const auto iterator =
+			std::find_if(entities.begin(), entities.end(),
+						 [&entity](const std::shared_ptr<Entity> &owned) {
+							 return owned.get() == &entity;
+						 });
+		if (iterator != entities.end()) {
+			entities.erase(iterator);
+			++getTreeVersion();
+		}
+		if (entity._ownerRegistry == this) {
+			entity._ownerRegistry = nullptr;
+		}
+	}
+
+	Entity::Identifier EntityRegistry::getOwnerIdentifier(void) const noexcept
+	{
+		return Entity::InvalidIdentifier;
+	}
+
+	std::int32_t EntityRegistry::getOwnerLayer(void) const noexcept
+	{
+		return 0;
 	}
 
 	bool EntityRegistry::removeOne(Entity::Identifier identifier,
@@ -91,6 +132,9 @@ namespace guillaume::ecs
 		}
 		const auto children = entity->releaseComponents();
 		orphans.insert(orphans.end(), children.begin(), children.end());
+		if (entity->_ownerRegistry == this) {
+			entity->_ownerRegistry = nullptr;
+		}
 		entities.erase(iterator);
 		++getTreeVersion();
 		return true;
@@ -106,6 +150,9 @@ namespace guillaume::ecs
 			}
 			const auto children = entity->releaseComponents();
 			orphans.insert(orphans.end(), children.begin(), children.end());
+			if (entity->_ownerRegistry == this) {
+				entity->_ownerRegistry = nullptr;
+			}
 		}
 		entities.clear();
 		++getTreeVersion();

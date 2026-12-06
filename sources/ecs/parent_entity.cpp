@@ -36,4 +36,14 @@ namespace guillaume::ecs
 		return _children;
 	}
 
+	Entity::Identifier ParentEntity::getOwnerIdentifier(void) const noexcept
+	{
+		return getIdentifier();
+	}
+
+	std::int32_t ParentEntity::getOwnerLayer(void) const noexcept
+	{
+		return getLayer();
+	}
+
 }	 // namespace guillaume::ecs

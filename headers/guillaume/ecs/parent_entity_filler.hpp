@@ -38,6 +38,11 @@ namespace guillaume::ecs
 	 * entity owns child entities (EntityRegistry::addEntity) and the systems
 	 * reach them through it.
 	 *
+	 * Ownership and the parent hierarchy are one tree. addEntity makes the
+	 * child a hierarchy child at this entity's layer plus one; setParent on
+	 * this entity, when the child has a self reference, transfers ownership
+	 * to it.
+	 *
 	 * @code
 	 * class Row:
 	 * 	public ecs::ParentEntityFiller<components::Transform,
@@ -49,8 +54,7 @@ namespace guillaume::ecs
 	 *
 	 * 	void add(std::shared_ptr<ecs::Entity> child)
 	 * 	{
-	 * 		child->setParent(shared_from_this());
-	 * 		addEntity(child);
+	 * 		addEntity(child);	  // ownership and hierarchy parent
 	 * 	}
 	 * };
 	 * @endcode
