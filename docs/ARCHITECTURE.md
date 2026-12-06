@@ -180,8 +180,13 @@ their components and unlinks them from `components::Hierarchy`.
 phases on a mock engine and checks that each one settles: after a few frames,
 a frame marks no component as changed.
 
-The next step, when wanted, is to turn the entity classes into plain builder
-functions.
+The facades are deliberate. Systems own the rules and run on bare
+identifiers, so the ECS does not depend on the classes; an `entities::X` class
+holds no state and only builds and configures its components and child
+entities, which keeps the public API and the examples readable. Turning the
+classes into free functions such as `entities::makeX()` would rewrite the
+public widget API, the entity tests and every caller without behavioural gain,
+so it is a possible future API redesign, not a requirement of the ECS.
 
 ## Patterns Used
 
