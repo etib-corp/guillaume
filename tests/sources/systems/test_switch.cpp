@@ -22,6 +22,7 @@
 #include "systems/test_switch.hpp"
 
 #include <guillaume/components/accessibility.hpp>
+#include <guillaume/systems/style_helpers.hpp>
 #include <guillaume/theme.hpp>
 
 namespace guillaume::systems::tests
@@ -83,6 +84,47 @@ namespace guillaume::systems::tests
 				  getActiveColor(SchemeColorRole::Primary));
 		EXPECT_EQ(_registry.getComponent<components::Color>(_mark).getColor(),
 				  getActiveColor(SchemeColorRole::OnPrimary));
+	}
+
+	TEST_F(TestSwitchSystem, DisabledOffUsesTheDisabledTrackAndOutline)
+	{
+		_registry.getComponent<components::Switch>(_entity).setVariant(
+			Variant::Disabled);
+		_system.update(_entity);
+
+		EXPECT_EQ(_registry.getComponent<components::Color>(_entity).getColor(),
+				  getActiveColor(SchemeColorRole::SurfaceContainerHighest));
+		EXPECT_EQ(
+			_registry.getComponent<components::Borders>(_entity).getColor(),
+			style::disabledContainerColor());
+		EXPECT_EQ(_registry.getComponent<components::Color>(_mark).getColor(),
+				  style::disabledContentColor());
+	}
+
+	TEST_F(TestSwitchSystem, DisabledOnUsesTheDisabledContainerWithoutOutline)
+	{
+		_registry.getComponent<components::Switch>(_entity).setVariant(
+			Variant::Disabled);
+		guillaume::systems::Switch::setChecked(_registry, _entity, true);
+
+		EXPECT_EQ(_registry.getComponent<components::Color>(_entity).getColor(),
+				  style::disabledContainerColor());
+		EXPECT_EQ(
+			_registry.getComponent<components::Borders>(_entity).getColor(),
+			style::transparentColor());
+		EXPECT_EQ(_registry.getComponent<components::Color>(_mark).getColor(),
+				  style::disabledContentColor());
+	}
+
+	TEST_F(TestSwitchSystem, EnabledOffKeepsTheOutlineBorder)
+	{
+		_system.update(_entity);
+
+		EXPECT_EQ(_registry.getComponent<components::Color>(_entity).getColor(),
+				  getActiveColor(SchemeColorRole::SurfaceVariant));
+		EXPECT_EQ(
+			_registry.getComponent<components::Borders>(_entity).getColor(),
+			getActiveColor(SchemeColorRole::Outline));
 	}
 
 	TEST_F(TestSwitchSystem, LabelIsPlacedBesideTheTrack)

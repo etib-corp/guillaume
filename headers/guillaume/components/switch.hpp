@@ -58,9 +58,10 @@ namespace guillaume::components
 		/**
 		 * @brief Visual variant.
 		 *
-		 * Enabled is the regular look. Disabled greys the switch and makes
-		 * it ignore presses. WithIcon is the variant of a switch whose thumb
-		 * carries an icon; it is styled like Enabled.
+		 * Enabled is the regular look. Disabled greys the switch, using the
+		 * Material 3 disabled track and outline colors, and makes it ignore
+		 * presses. WithIcon is the variant of a switch whose thumb carries
+		 * an icon; it is styled like Enabled.
 		 */
 		enum class Variant { Enabled, Disabled, WithIcon };
 

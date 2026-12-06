@@ -189,14 +189,19 @@ namespace guillaume::systems
 		auto &color =
 			componentRegistry.getComponent<components::Color>(entityIdentifier);
 		if (disabled) {
-			color.setColor(disabledContainerColor());
+			// Material 3: an off disabled switch keeps the disabled track
+			// treatment, not the enabled SurfaceVariant fill.
+			color.setColor(
+				on ? disabledContainerColor()
+				   : schemeColor(SchemeColorRole::SurfaceContainerHighest));
 		} else {
 			color.setColor(schemeColor(on ? SchemeColorRole::Primary
 										  : SchemeColorRole::SurfaceVariant));
 		}
 		componentRegistry.getComponent<components::Borders>(entityIdentifier)
 			.setColor(on ? transparentColor()
-						 : schemeColor(SchemeColorRole::Outline));
+						 : (disabled ? disabledContainerColor()
+									 : schemeColor(SchemeColorRole::Outline)));
 
 		colorChild(componentRegistry, config.getIcon(),
 				   disabled

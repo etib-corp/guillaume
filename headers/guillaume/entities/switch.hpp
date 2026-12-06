@@ -86,7 +86,9 @@ namespace guillaume::entities
 	 *   it.
 	 * - systems::Switch overwrites the track and stroke colors and the
 	 *   colors of the children every frame; SurfaceBase::setColor() does
-	 *   not last.
+	 *   not last. In the `Disabled` variant, an off switch uses the
+	 *   SurfaceContainerHighest track and a 12% OnSurface border rather
+	 *   than the enabled Outline.
 	 * - The switch owns its thumb, icon and label.
 	 *
 	 * @see components::Switch, systems::Switch, Checkbox
