@@ -94,6 +94,11 @@ namespace guillaume::entities
 	 *   changes; setText() calls no handler either.
 	 * - isOpen() is false at creation: the field's components::Overlay
 	 *   starts not visible until open() or show().
+	 * - The field is created at elevation level 0, the construction
+	 *   default: Paper's search bar has no shadow, and the builder does not
+	 *   expose elevation. Call setElevation() after creation to change it;
+	 *   systems::Search reads the component on every pass, so the choice
+	 *   is kept.
 	 * - The field is the entity registry that owns its children; they are
 	 *   built once and kept, so their identifiers stay valid.
 	 *
@@ -332,10 +337,13 @@ namespace guillaume::entities
 		 * @brief Set the elevation level (Paper `elevation`). Restyles at
 		 * once.
 		 *
-		 * Writes the field's components::Elevation. The fill color follows:
-		 * the surface-container-high color at level 0, the tinted elevated
+		 * Writes the field's components::Elevation. The field is created
+		 * at level 0 and the builder does not expose elevation;
+		 * systems::Search reads the component on every pass, so a level set
+		 * here is kept. The fill color follows: the
+		 * surface-container-high color at level 0, the tinted elevated
 		 * surface color above.
-		 * @param level The elevation level. Default: level 0.
+		 * @param level The elevation level; level 0 until this call.
 		 * @return This search field, for chaining.
 		 */
 		Search &setElevation(theme::ElevationLevel level);
