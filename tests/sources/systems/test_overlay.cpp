@@ -24,9 +24,12 @@
 
 #include <utility/event/keyboard_event.hpp>
 
+#include "guillaume/components/hierarchy.hpp"
+#include "guillaume/components/style_state.hpp"
 #include "guillaume/components/text.hpp"
 #include "guillaume/components/text_field.hpp"
 
+#include "guillaume/systems/hit_test.hpp"
 #include "guillaume/systems/text_field.hpp"
 
 namespace guillaume::systems::tests
@@ -44,6 +47,77 @@ namespace guillaume::systems::tests
 		EXPECT_EQ(_overlaySystem->getTop(), second);
 		EXPECT_TRUE(_overlaySystem->isOpen(first));
 		EXPECT_FALSE(_engine->shouldCaptureViewportInput());
+	}
+
+	TEST_F(TestOverlay, TopmostVisibleModalOwnsInput)
+	{
+		const auto isOwner = [this](const ecs::Entity::Identifier &identifier) {
+			return _componentRegistry
+				.getComponent<components::Overlay>(identifier)
+				.isInputOwner();
+		};
+
+		const auto first = createOverlayEntity();
+		_overlaySystem->show(first);
+		EXPECT_TRUE(isOwner(first));
+
+		const auto second = createOverlayEntity();
+		_overlaySystem->show(second);
+		EXPECT_TRUE(isOwner(second));
+		EXPECT_FALSE(isOwner(first));
+
+		// A non-modal overlay above a modal one does not take input.
+		const auto menu = createOverlayEntity();
+		_componentRegistry.getComponent<components::Overlay>(menu).setModal(
+			false);
+		_overlaySystem->show(menu);
+		EXPECT_FALSE(isOwner(menu));
+		EXPECT_TRUE(isOwner(second));
+		EXPECT_FALSE(isOwner(first));
+
+		// Dismissing the non-modal top leaves the modal owner in place.
+		_overlaySystem->dismiss();
+		EXPECT_FALSE(isOwner(menu));
+		EXPECT_TRUE(isOwner(second));
+
+		// Dismissing the modal top passes ownership down the stack.
+		_overlaySystem->dismiss();
+		EXPECT_TRUE(isOwner(first));
+		EXPECT_FALSE(isOwner(second));
+
+		_overlaySystem->dismiss();
+		EXPECT_EQ(_overlaySystem->getDepth(), 0u);
+		EXPECT_FALSE(isOwner(first));
+	}
+
+	TEST_F(TestOverlay, ModalOverlayCapturesPointerAndHandInput)
+	{
+		ecs::Entity background;
+		const auto backgroundIdentifier = background.getIdentifier();
+		_componentRegistry.addComponent<components::StyleState>(
+			backgroundIdentifier);
+
+		const auto modalIdentifier = createOverlayEntity();
+		_componentRegistry.addComponent<components::Hierarchy>(modalIdentifier);
+		_componentRegistry.getComponent<components::Overlay>(modalIdentifier)
+			.setVisible(true)
+			.setModal(true)
+			.setInputOwner(true);
+
+		ecs::Entity child;
+		const auto childIdentifier = child.getIdentifier();
+		_componentRegistry.addComponent<components::Hierarchy>(childIdentifier);
+		_componentRegistry.getComponent<components::Hierarchy>(childIdentifier)
+			.setParentIdentifier(modalIdentifier);
+
+		EXPECT_FALSE(isInteractive(_componentRegistry, backgroundIdentifier));
+		EXPECT_TRUE(isInteractive(_componentRegistry, modalIdentifier));
+		EXPECT_TRUE(isInteractive(_componentRegistry, childIdentifier));
+
+		// Release input: the background is interactive again.
+		_componentRegistry.getComponent<components::Overlay>(modalIdentifier)
+			.setInputOwner(false);
+		EXPECT_TRUE(isInteractive(_componentRegistry, backgroundIdentifier));
 	}
 
 	TEST_F(TestOverlay, DismissPopsAndRestoresInput)

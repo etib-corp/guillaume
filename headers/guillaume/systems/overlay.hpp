@@ -62,6 +62,12 @@ namespace guillaume::systems
 	 * - dismisses the top overlay on a mouse button press that lands
 	 *   outside it, if it dismisses on outside clicks.
 	 *
+	 * The topmost visible modal overlay is also named the *input owner*:
+	 * updateInputOwner() clears the flag on every overlay of the stack and
+	 * sets it on that one, so systems::isInteractive lets pointer and hand
+	 * input reach that overlay and its descendants only. The flag is
+	 * written after every stack change. Keyboard focus is not affected.
+	 *
 	 * Dismissing writes `visible = false` and `elapsed = 0` on the
 	 * component and calls its dismiss handler; widget systems such as
 	 * systems::Snackbar rely on that handler to learn about a timeout.
@@ -80,7 +86,9 @@ namespace guillaume::systems
 	 * is on top when prepare() runs. systems::MouseButton runs earlier in
 	 * the phase and an overlay is pushed after prepare(), so the press that
 	 * opens an overlay is never tested against that overlay.
-	 * @note The modal flag of components::Overlay is not read here.
+	 * @note The modal flag is read to choose the input owner, not to
+	 * dismiss overlays: Escape and outside clicks still apply to the top
+	 * overlay, modal or not.
 	 * @note show(), dismiss(), handleEscape(), handleOutsideClick() and
 	 * advance() read components through the registry bound to the system.
 	 * Outside the frame loop, call ecs::System::bindComponentRegistry
@@ -128,6 +136,16 @@ namespace guillaume::systems
 		 * the one of the previous frame, that is, when the scene changed.
 		 */
 		void resetOnRegistryChange(void);
+
+		/**
+		 * @brief Rewrite the input owner from the stack.
+		 *
+		 * Clears the input-owner flag on every overlay of the stack, then
+		 * sets it on the topmost one that is visible and modal. Called
+		 * after every stack change, so at most one overlay owns input and
+		 * it is the one the input systems should let through.
+		 */
+		void updateInputOwner(void);
 
 		/**
 		 * @brief Take the next pending mouse button event and, when it is a

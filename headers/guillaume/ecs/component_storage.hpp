@@ -146,6 +146,17 @@ namespace guillaume::ecs
 			find(const Entity::Identifier &entityIdentifier) const;
 
 		/**
+		 * @brief Read every component of this storage.
+		 *
+		 * The registry throws away the storage type when it looks one up
+		 * by component type; this gives the input systems access to all the
+		 * components of a type, for example to find the overlay that owns
+		 * input.
+		 * @return The components of this storage, by entity identifier.
+		 */
+		const Storage &components(void) const noexcept;
+
+		/**
 		 * @brief Delete the component stored for an entity. Does nothing when
 		 * the entity has none.
 		 * @param entityIdentifier The identifier of the entity.

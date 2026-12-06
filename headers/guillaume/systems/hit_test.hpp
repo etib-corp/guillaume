@@ -28,7 +28,9 @@
 
 #include "guillaume/components/bound.hpp"
 #include "guillaume/components/hand_hover_interaction.hpp"
+#include "guillaume/components/hierarchy.hpp"
 #include "guillaume/components/mouse_hover_interaction.hpp"
+#include "guillaume/components/overlay.hpp"
 #include "guillaume/components/style_state.hpp"
 #include "guillaume/ecs/component_registry.hpp"
 #include "guillaume/ecs/entity.hpp"
@@ -54,16 +56,60 @@ namespace guillaume::systems
 	 * hit-testing, so a disabled widget is never hovered, pressed, dragged
 	 * or focused.
 	 *
+	 * It also enforces modal input capture. When a components::Overlay is
+	 * the input owner (the topmost visible modal overlay, named by
+	 * systems::Overlay), only that entity and its descendants accept
+	 * input: everything outside its subtree is ignored, so a press behind
+	 * a modal dialog reaches nothing. With no owner, every enabled entity
+	 * accepts input. Keyboard focus is not affected by this gate.
+	 *
 	 * @param registry The registry holding the components.
 	 * @param entityIdentifier The entity to test.
-	 * @return False only when the entity has a StyleState that is disabled.
+	 * @return False when the entity has a disabled StyleState or sits
+	 * outside the subtree of the overlay that owns input.
 	 */
 	inline bool isInteractive(const ecs::ComponentRegistry &registry,
 							  const ecs::Entity::Identifier &entityIdentifier)
 	{
-		return !registry.hasComponent<components::StyleState>(entityIdentifier)
-			|| registry.getComponent<components::StyleState>(entityIdentifier)
-				   .isEnabled();
+		if (registry.hasComponent<components::StyleState>(entityIdentifier)
+			&& !registry.getComponent<components::StyleState>(entityIdentifier)
+					.isEnabled()) {
+			return false;
+		}
+
+		const auto *overlays =
+			registry.getComponentStorage<components::Overlay>();
+		if (overlays == nullptr) {
+			return true;
+		}
+
+		ecs::Entity::Identifier owner = ecs::Entity::InvalidIdentifier;
+		for (const auto &[identifier, overlay]: overlays->components()) {
+			(void)identifier;
+			if (overlay.isInputOwner()) {
+				owner = identifier;
+				break;
+			}
+		}
+
+		if (owner == ecs::Entity::InvalidIdentifier) {
+			return true;
+		}
+
+		// Accept the owner and its descendants; walking up from the entity
+		// reaches the owner only inside its subtree.
+		ecs::Entity::Identifier current = entityIdentifier;
+		while (current != ecs::Entity::InvalidIdentifier) {
+			if (current == owner) {
+				return true;
+			}
+			if (!registry.hasComponent<components::Hierarchy>(current)) {
+				return false;
+			}
+			current = registry.getComponent<components::Hierarchy>(current)
+						  .getParentIdentifier();
+		}
+		return false;
 	}
 
 	/**

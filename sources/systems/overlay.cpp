@@ -79,6 +79,8 @@ namespace guillaume::systems
 			// dismissal the owner already knows about.
 			remove(entityIdentifier);
 		}
+
+		updateInputOwner();
 	}
 
 	void Overlay::show(const ecs::Entity::Identifier &entityIdentifier)
@@ -95,6 +97,8 @@ namespace guillaume::systems
 		}
 
 		_engine.setShouldCaptureViewportInput(false);
+
+		updateInputOwner();
 	}
 
 	void Overlay::dismiss(void)
@@ -121,6 +125,8 @@ namespace guillaume::systems
 				handler();
 			}
 		}
+
+		updateInputOwner();
 	}
 
 	bool Overlay::remove(const ecs::Entity::Identifier &entityIdentifier)
@@ -129,6 +135,13 @@ namespace guillaume::systems
 			std::find(_stack.begin(), _stack.end(), entityIdentifier);
 		if (iterator == _stack.end()) {
 			return false;
+		}
+
+		// Release input before the entity leaves the stack, so a removed
+		// owner does not keep the flag.
+		if (hasComponent<components::Overlay>(entityIdentifier)) {
+			getComponent<components::Overlay>(entityIdentifier)
+				.setInputOwner(false);
 		}
 		_stack.erase(iterator);
 
@@ -140,7 +153,31 @@ namespace guillaume::systems
 		if (_stack.empty()) {
 			_engine.setShouldCaptureViewportInput(true);
 		}
+
+		updateInputOwner();
 		return true;
+	}
+
+	void Overlay::updateInputOwner(void)
+	{
+		for (const auto &entityIdentifier: _stack) {
+			if (hasComponent<components::Overlay>(entityIdentifier)) {
+				getComponent<components::Overlay>(entityIdentifier)
+					.setInputOwner(false);
+			}
+		}
+
+		for (auto iterator = _stack.rbegin(); iterator != _stack.rend();
+			 ++iterator) {
+			if (!hasComponent<components::Overlay>(*iterator)) {
+				continue;
+			}
+			auto &overlay = getComponent<components::Overlay>(*iterator);
+			if (overlay.isVisible() && overlay.isModal()) {
+				overlay.setInputOwner(true);
+				return;
+			}
+		}
 	}
 
 	void Overlay::resetOnRegistryChange(void)
