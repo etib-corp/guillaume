@@ -191,8 +191,6 @@ namespace guillaume::entities
 			.setColorStyle(colorStyle)
 			.setShape(shape)
 			.setSize(size);
-		setSignature(getSignature()
-					 | getSignatureFromTypes<components::CommonButton>());
 		systems::CommonButton::install(getComponentRegistry(), getIdentifier());
 	}
 

@@ -91,9 +91,21 @@ namespace guillaume::ecs
 	{
 	}
 
+	Entity::~Entity(void)
+	{
+		if (_signatureRegistry != nullptr) {
+			_signatureRegistry->detachEntity(*this);
+		}
+	}
+
 	Entity::Identifier Entity::getIdentifier(void) const noexcept
 	{
 		return _identifier;
+	}
+
+	bool Entity::hasSignatureRegistry(void) const noexcept
+	{
+		return _signatureRegistry != nullptr;
 	}
 
 	Entity::Signature Entity::getSignature(void) const noexcept
@@ -113,7 +125,6 @@ namespace guillaume::ecs
 				_identifier)) {
 			componentRegistry.addComponent<components::Hierarchy>(_identifier);
 		}
-		_signature |= getSignatureFromTypes<components::Hierarchy>();
 	}
 
 	std::int32_t Entity::getLayer(void) const noexcept

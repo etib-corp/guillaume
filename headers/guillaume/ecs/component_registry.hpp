@@ -117,10 +117,22 @@ namespace guillaume::ecs
 	 * hasChanged() and skip the upload of an unchanged entity, but
 	 * System::routine still visits every matching entity every frame.
 	 *
+	 * **The entity signature.** An entity attached with attachEntity() gets
+	 * its signature kept in sync with this registry: addComponent and
+	 * registerComponent set the bit of the type, removeComponent clears it,
+	 * and removeEntity clears the whole signature. A system therefore
+	 * visits an entity as soon as its component was added here, without a
+	 * manual Entity::setSignature. EntityFiller and ParentEntityFiller
+	 * attach the entity in their constructor and detach it when it is
+	 * destroyed.
+	 *
 	 * Things to watch out for:
-	 * - Adding a component here does not update the signature of the entity
-	 *   (Entity::setSignature). A system only visits an entity whose
-	 *   signature contains the system's components.
+	 * - The registry keeps a raw pointer to each attached entity. An entity
+	 *   must be detached before it is destroyed; Entity and EntityFiller do
+	 *   it for you. The registry's destructor clears the link, so an entity
+	 *   may also outlive the registry safely.
+	 * - Only the registry the entity was last attached to updates its
+	 *   signature. Adding a component through another registry does not.
 	 * - addComponent on an entity that already has the component replaces
 	 *   it with a newly constructed one.
 	 * - A reference returned by getComponent or addComponent stays valid
@@ -137,6 +149,28 @@ namespace guillaume::ecs
 		private:
 		std::map<std::type_index, std::unique_ptr<IComponentStorage>>
 			_storages;	  ///< One storage per component type used so far
+		std::map<Entity::Identifier, Entity *>
+			_entities;	  ///< Attached entities whose signature is kept in
+						  ///< sync; keyed by identifier
+
+		/**
+		 * @brief Set the bit of a component type in the signature of an
+		 * attached entity. Does nothing when the entity is not attached.
+		 * @tparam ComponentType The component type to add to the signature.
+		 * @param entityIdentifier The identifier of the entity.
+		 */
+		template<InheritFromComponent ComponentType>
+		void addSignatureBit(const Entity::Identifier &entityIdentifier);
+
+		/**
+		 * @brief Clear the bit of a component type in the signature of an
+		 * attached entity. Does nothing when the entity is not attached.
+		 * @tparam ComponentType The component type to remove from the
+		 * signature.
+		 * @param entityIdentifier The identifier of the entity.
+		 */
+		template<InheritFromComponent ComponentType>
+		void removeSignatureBit(const Entity::Identifier &entityIdentifier);
 
 		/**
 		 * @brief Get the storage of a component type, creating it empty on
@@ -150,6 +184,9 @@ namespace guillaume::ecs
 		/**
 		 * @brief Give an entity a default-constructed component, replacing
 		 * the one it already has, if any.
+		 *
+		 * The bit of the component type is added to the signature of the
+		 * entity when it is attached to this registry.
 		 * @tparam ComponentType The component type to create.
 		 * @param entityIdentifier The identifier of the entity that receives
 		 * the component.
@@ -177,8 +214,36 @@ namespace guillaume::ecs
 
 		/**
 		 * @brief Destroy the registry and every component it stores.
+		 *
+		 * The entities still attached forget the registry, so they can be
+		 * destroyed afterwards without touching it.
 		 */
-		~ComponentRegistry(void) = default;
+		~ComponentRegistry(void);
+
+		/**
+		 * @brief Keep the signature of an entity in sync with this registry.
+		 *
+		 * From then on addComponent and registerComponent set the bit of
+		 * the added type in the entity's signature, removeComponent clears
+		 * it and removeEntity clears the whole signature. The registry keeps
+		 * a raw pointer to the entity: detach it before destroying it
+		 * (EntityFiller and ParentEntityFiller do), or let the registry's
+		 * destructor do it.
+		 *
+		 * Attaching an entity to a second registry detaches it from the
+		 * first one.
+		 * @param entity The entity whose signature this registry maintains.
+		 */
+		void attachEntity(Entity &entity);
+
+		/**
+		 * @brief Stop maintaining the signature of an entity.
+		 *
+		 * Does nothing when the entity is not attached to this registry. The
+		 * signature is left as it is.
+		 * @param entity The entity to detach.
+		 */
+		void detachEntity(Entity &entity);
 
 		/**
 		 * @brief Give an entity one default-constructed component of each
@@ -199,8 +264,10 @@ namespace guillaume::ecs
 		 * @brief Construct a component for an entity, replacing the one it
 		 * already has, if any.
 		 *
-		 * The new component is not marked as changed, and the signature of
-		 * the entity is left as it is.
+		 * The new component is not marked as changed. The bit of its type is
+		 * added to the signature of the entity when it is attached to this
+		 * registry, so systems that need the component visit it from the
+		 * next pass on.
 		 * @tparam ComponentType The component type to add.
 		 * @tparam Args The types of the constructor arguments.
 		 * @param entityIdentifier The identifier of the entity that receives
@@ -243,6 +310,9 @@ namespace guillaume::ecs
 		/**
 		 * @brief Delete one component of an entity. Does nothing when the
 		 * entity does not have it.
+		 *
+		 * The bit of the component type is cleared from the signature of the
+		 * entity when it is attached to this registry.
 		 * @tparam ComponentType The component type to remove.
 		 * @param entityIdentifier The identifier of the entity.
 		 */
@@ -251,6 +321,9 @@ namespace guillaume::ecs
 
 		/**
 		 * @brief Delete every component of an entity, of every type.
+		 *
+		 * The signature of the entity is cleared when it is attached to this
+		 * registry.
 		 *
 		 * Only the components are touched: the entity object and its place
 		 * in the tree are not. To remove an entity completely, call

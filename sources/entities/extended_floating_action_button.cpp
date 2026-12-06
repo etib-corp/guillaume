@@ -162,9 +162,6 @@ namespace guillaume::entities
 			.setVariant(variant)
 			.setSize(size)
 			.setLowered(lowered);
-		setSignature(getSignature()
-					 | getSignatureFromTypes<
-						 components::ExtendedFloatingActionButton>());
 		systems::ExtendedFloatingActionButton::install(getComponentRegistry(),
 													   getIdentifier());
 	}

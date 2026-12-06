@@ -36,6 +36,83 @@ namespace guillaume::ecs::tests
 		~DummyComponent(void) override = default;
 	};
 
+	class OtherDummyComponent: public Component
+	{
+		public:
+		OtherDummyComponent(void)			= default;
+		~OtherDummyComponent(void) override = default;
+	};
+
+	TEST_F(TestComponentRegistry, AddComponentSetsTheBitAndRemoveClearsIt)
+	{
+		ComponentRegistry registry;
+		Entity entity;
+
+		registry.attachEntity(entity);
+
+		const auto bit = Entity::getSignatureFromTypes<DummyComponent>();
+		EXPECT_TRUE((entity.getSignature() & bit).none());
+
+		registry.addComponent<DummyComponent>(entity.getIdentifier());
+		EXPECT_EQ(entity.getSignature() & bit, bit);
+
+		registry.removeComponent<DummyComponent>(entity.getIdentifier());
+		EXPECT_TRUE((entity.getSignature() & bit).none());
+	}
+
+	TEST_F(TestComponentRegistry, RegisterComponentsForEntitySetsEveryBit)
+	{
+		ComponentRegistry registry;
+		Entity entity;
+
+		registry.attachEntity(entity);
+		registry
+			.registerComponentsForEntity<DummyComponent, OtherDummyComponent>(
+				entity.getIdentifier());
+
+		const auto bits = Entity::getSignatureFromTypes<DummyComponent,
+														OtherDummyComponent>();
+		EXPECT_EQ(entity.getSignature() & bits, bits);
+	}
+
+	TEST_F(TestComponentRegistry, RemoveEntityClearsTheWholeSignature)
+	{
+		ComponentRegistry registry;
+		Entity entity;
+
+		registry.attachEntity(entity);
+		registry.addComponent<DummyComponent>(entity.getIdentifier());
+		registry.addComponent<OtherDummyComponent>(entity.getIdentifier());
+
+		registry.removeEntity(entity.getIdentifier());
+
+		EXPECT_TRUE(entity.getSignature().none());
+	}
+
+	TEST_F(TestComponentRegistry, DetachEntityStopsSignatureUpdates)
+	{
+		ComponentRegistry registry;
+		Entity entity;
+
+		registry.attachEntity(entity);
+		registry.detachEntity(entity);
+		registry.addComponent<DummyComponent>(entity.getIdentifier());
+
+		const auto bit = Entity::getSignatureFromTypes<DummyComponent>();
+		EXPECT_TRUE((entity.getSignature() & bit).none());
+	}
+
+	TEST_F(TestComponentRegistry, EntityOutlivesTheRegistryThatMaintainedIt)
+	{
+		auto registry = std::make_unique<ComponentRegistry>();
+		auto entity	  = std::make_unique<Entity>();
+
+		registry->attachEntity(*entity);
+		registry.reset();
+
+		EXPECT_NO_THROW(entity.reset());
+	}
+
 	TEST_F(TestComponentRegistry, HasChangedIsFalseForMissingComponent)
 	{
 		ComponentRegistry registry;

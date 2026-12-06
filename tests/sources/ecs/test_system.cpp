@@ -266,6 +266,28 @@ namespace guillaume::ecs::tests
 		EXPECT_EQ(system.visited[2], added->getIdentifier());
 	}
 
+	TEST_F(TestSystem, RoutineVisitsEntityAfterComponentAddedThroughTheRegistry)
+	{
+		ComponentRegistry components;
+		EntityRegistryContainer entities;
+		LevelOrderTraveler traveler;
+		RecordingSystem system;
+
+		auto entity = std::make_shared<Entity>();
+		components.attachEntity(*entity);
+		entities.addEntity(entity);
+
+		// The Signature has no Marker bit yet, so the system skips it.
+		system.routine(components, entities, traveler);
+		EXPECT_TRUE(system.visited.empty());
+
+		components.addComponent<Marker>(entity->getIdentifier());
+		system.routine(components, entities, traveler);
+
+		ASSERT_EQ(system.visited.size(), 1U);
+		EXPECT_EQ(system.visited[0], entity->getIdentifier());
+	}
+
 	TEST_F(TestSystem, RoutineUnbindsRegistriesWhenItReturns)
 	{
 		ComponentRegistry components;

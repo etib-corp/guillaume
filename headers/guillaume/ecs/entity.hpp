@@ -94,6 +94,8 @@ namespace guillaume::ecs
 			0;	  ///< "No entity": never the identifier of a real entity
 
 		private:
+		friend class ComponentRegistry;
+
 		/**
 		 * @brief Hand out the identifier of a new entity.
 		 * @return A value never returned before, starting at 1. Safe to call
@@ -106,6 +108,9 @@ namespace guillaume::ecs
 		 * @brief Build the signature that has exactly the bits of the given
 		 * component types.
 		 *
+		 * The registry a signature is maintained by does this for every
+		 * component it adds or removes. Build a signature this way only for
+		 * custom bits, or for an entity that is not attached to a registry:
 		 * @code
 		 * entity->setSignature(entity->getSignature()
 		 * 	| Entity::getSignatureFromTypes<components::Focus>());
@@ -121,6 +126,9 @@ namespace guillaume::ecs
 		private:
 		const Identifier _identifier;	 ///< Unique identifier, set once
 		Signature _signature;	 ///< Component types the entity declares
+		ComponentRegistry *_signatureRegistry {
+			nullptr
+		};	  ///< Registry keeping the signature in sync; nullptr if none
 		std::int32_t _layer {
 			0
 		};	  ///< Depth in the tree, used when there is no Hierarchy
@@ -131,18 +139,29 @@ namespace guillaume::ecs
 
 		protected:
 		/**
-		 * @brief Give the entity a components::Hierarchy in a registry and
-		 * add that component to its signature.
+		 * @brief Give the entity a components::Hierarchy in a registry.
 		 *
-		 * From then on setParent mirrors the parent, the children and the
-		 * layer into that component, and getLayer reads it. An existing
-		 * Hierarchy of the entity is kept. Called by EntityFiller and
-		 * ParentEntityFiller.
+		 * The component is added through ComponentRegistry::addComponent, so
+		 * its bit joins the signature when the entity is attached to that
+		 * registry. From then on setParent mirrors the parent, the children
+		 * and the layer into that component, and getLayer reads it. An
+		 * existing Hierarchy of the entity is kept. Called by EntityFiller
+		 * and ParentEntityFiller.
 		 * @param componentRegistry The registry that stores the component.
 		 * The entity keeps a pointer to it, so it must stay alive as long as
 		 * the entity is used.
 		 */
 		void attachHierarchy(ComponentRegistry &componentRegistry);
+
+		/**
+		 * @brief Tell whether a registry still maintains the signature.
+		 *
+		 * A ComponentRegistry clears the link when it is destroyed, so this
+		 * also tells whether that registry is still alive. EntityFiller and
+		 * ParentEntityFiller check it before detaching themselves.
+		 * @return True when the entity is attached to a live registry.
+		 */
+		bool hasSignatureRegistry(void) const noexcept;
 
 		/**
 		 * @brief Replace the signature by the one made of the given
@@ -165,10 +184,11 @@ namespace guillaume::ecs
 		/**
 		 * @brief Destroy the entity object.
 		 *
-		 * Its components stay in the registry. Remove an entity with
+		 * Detaches it from the registry that maintained its signature, if
+		 * any. Its components stay in the registry. Remove an entity with
 		 * EntityRegistry::removeEntity to delete them too.
 		 */
-		virtual ~Entity(void) = default;
+		virtual ~Entity(void);
 
 		/**
 		 * @brief Get the identifier of the entity.
@@ -185,9 +205,11 @@ namespace guillaume::ecs
 		/**
 		 * @brief Replace the signature of the entity.
 		 *
-		 * The signature is not derived from the registry: after adding a
-		 * component with ComponentRegistry::addComponent, add its bit here,
-		 * otherwise the systems that need that component skip the entity.
+		 * A ComponentRegistry keeps the signature of an entity attached to it
+		 * up to date: adding or removing a component sets or clears its bit,
+		 * and removing the entity clears the whole signature. Set a signature
+		 * by hand only for custom bits, or for an entity that is not attached
+		 * to a registry.
 		 * @param signature The new signature. Start from getSignature() to
 		 * keep the bits already set.
 		 */

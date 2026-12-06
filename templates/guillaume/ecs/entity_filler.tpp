@@ -45,10 +45,18 @@ namespace guillaume::ecs
 		: Entity()
 		, _componentRegistry(componentRegistry)
 	{
-		setSignature<ComponentTypes...>();
+		_componentRegistry.attachEntity(*this);
 		_componentRegistry
 			.template registerComponentsForEntity<ComponentTypes...>(
 				getIdentifier());
 		attachHierarchy(_componentRegistry);
+	}
+
+	template<InheritFromComponent... ComponentTypes>
+	EntityFiller<ComponentTypes...>::~EntityFiller(void)
+	{
+		if (hasSignatureRegistry()) {
+			_componentRegistry.detachEntity(*this);
+		}
 	}
 }	 // namespace guillaume::ecs
