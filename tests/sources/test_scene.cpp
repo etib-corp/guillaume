@@ -32,6 +32,7 @@
 #include "guillaume/components/bound.hpp"
 #include "guillaume/components/transform.hpp"
 #include "guillaume/ecs/entity.hpp"
+#include "guillaume/ecs/entity_filler.hpp"
 #include "guillaume/local_storage.hpp"
 #include "guillaume/session_storage.hpp"
 
@@ -39,6 +40,21 @@ namespace guillaume::tests
 {
 	namespace
 	{
+		/**
+		 * @brief Entity with the components a placeable root needs, and a
+		 * components::Hierarchy so the parent link is readable.
+		 */
+		class PlaceableEntity:
+			public ecs::EntityFiller<components::Transform, components::Bound>
+		{
+			public:
+			explicit PlaceableEntity(ecs::ComponentRegistry &registry)
+				: ecs::EntityFiller<components::Transform, components::Bound>(
+					  registry)
+			{
+			}
+		};
+
 		/**
 		 * @brief Scene that names an entity in `onEnter` and takes the name
 		 * back in `onExit`, and opens the protected members under test.
@@ -77,19 +93,22 @@ namespace guillaume::tests
 			addPlaceable(guillaume::Scene &scene, float width, float height,
 						 std::shared_ptr<ecs::Entity> parent = nullptr)
 		{
-			auto entity	  = std::make_shared<ecs::Entity>();
-			const auto id = entity->getIdentifier();
-
 			auto &registry = scene.getComponentRegistry();
-			registry.registerComponentsForEntity<components::Transform,
-												 components::Bound>(id);
+			auto entity	   = std::make_shared<PlaceableEntity>(registry);
+			const auto id  = entity->getIdentifier();
+
 			registry.getComponent<components::Bound>(id)
 				.setWidth(width)
 				.setHeight(height);
 
-			// Same two steps as EntityBuilderBase::registerEntity.
-			entity->setParent(parent);
+			// The scene owns the entity as a root first. A plain parent is
+			// not a registry, so setParent only adds the hierarchy link
+			// afterwards; ownership stays with the scene.
+			entity->setSelf(entity);
 			scene.addEntity(entity);
+			if (parent != nullptr) {
+				entity->setParent(parent);
+			}
 			return entity;
 		}
 	}	 // namespace

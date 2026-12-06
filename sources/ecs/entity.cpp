@@ -27,6 +27,7 @@
 
 #include "guillaume/components/hierarchy.hpp"
 #include "guillaume/ecs/component_registry.hpp"
+#include "guillaume/ecs/entity_registry.hpp"
 
 namespace guillaume::ecs
 {
@@ -139,28 +140,20 @@ namespace guillaume::ecs
 		return _layer;
 	}
 
-	Entity &Entity::setParent(std::shared_ptr<Entity> parent)
+	void Entity::setSelf(const std::shared_ptr<Entity> &self)
 	{
-		const Identifier parentIdentifier =
-			parent != nullptr ? parent->getIdentifier() : InvalidIdentifier;
-		const std::int32_t layer =
-			parent != nullptr ? parent->getLayer() + 1 : 0;
+		_self = self;
+	}
 
-		if (parent.get() == this) {
-			throw std::invalid_argument("An entity cannot be its own parent");
-		}
+	void Entity::applyHierarchyParent(Identifier parentIdentifier,
+									  std::int32_t layer)
+	{
+		_layer = layer;
 		if (_hierarchyRegistry == nullptr) {
-			_parent = parent;
-			_layer	= layer;
-			return *this;
+			return;
 		}
 
 		auto &registry = *_hierarchyRegistry;
-		if (isSelfOrAncestor(registry, _identifier, parentIdentifier)) {
-			throw std::invalid_argument(
-				"An entity cannot be parented to one of its descendants");
-		}
-
 		auto &hierarchy =
 			registry.getComponent<components::Hierarchy>(_identifier);
 		const Identifier previous = hierarchy.getParentIdentifier();
@@ -176,9 +169,47 @@ namespace guillaume::ecs
 			}
 			hierarchy.setParentIdentifier(parentIdentifier);
 		}
-		_parent = parent;
-		_layer	= layer;
 		propagateLayer(registry, _identifier, layer);
+	}
+
+	Entity &Entity::setParent(std::shared_ptr<Entity> parent)
+	{
+		const Identifier parentIdentifier =
+			parent != nullptr ? parent->getIdentifier() : InvalidIdentifier;
+		const std::int32_t layer =
+			parent != nullptr ? parent->getLayer() + 1 : 0;
+
+		setParentIdentifier(parentIdentifier, layer);
+		_parent = parent;
+
+		if (parent == nullptr) {
+			if (_ownerRegistry != nullptr) {
+				_ownerRegistry->releaseOwnership(*this);
+			}
+		} else if (auto *parentRegistry =
+					   dynamic_cast<EntityRegistry *>(parent.get());
+				   parentRegistry != nullptr) {
+			if (auto self = _self.lock(); self != nullptr) {
+				parentRegistry->addEntity(self);
+			}
+		}
+		return *this;
+	}
+
+	Entity &Entity::setParentIdentifier(Entity::Identifier parentIdentifier,
+										std::int32_t layer)
+	{
+		if (parentIdentifier == _identifier) {
+			throw std::invalid_argument("An entity cannot be its own parent");
+		}
+		if (_hierarchyRegistry != nullptr) {
+			auto &registry = *_hierarchyRegistry;
+			if (isSelfOrAncestor(registry, _identifier, parentIdentifier)) {
+				throw std::invalid_argument(
+					"An entity cannot be parented to one of its descendants");
+			}
+		}
+		applyHierarchyParent(parentIdentifier, layer);
 		return *this;
 	}
 

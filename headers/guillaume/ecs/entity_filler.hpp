@@ -64,7 +64,11 @@ namespace guillaume::ecs
 	 *   signature of the entity automatically, so systems see it on the next
 	 *   pass.
 	 * - The entity keeps a reference to the registry, which must outlive it.
-	 * - A widget that owns children derives from ParentEntityFiller instead.
+	 * - Ownership and the parent hierarchy are the same tree:
+	 *   EntityRegistry::addEntity on a parent widget makes the entity its
+	 *   hierarchy child, and Entity::setParent on a parent widget transfers
+	 *   ownership to it. A widget that owns children derives from
+	 *   ParentEntityFiller instead.
 	 *
 	 * @tparam ComponentTypes The component types the entity starts with.
 	 * @see Entity

@@ -56,8 +56,59 @@ namespace guillaume::ecs
 			throw std::invalid_argument(
 				"EntityRegistry::addEntity: pointer must not be nullptr");
 		}
+		if (entity->_ownerRegistry == this) {
+			return;
+		}
+
+		// Apply the parent link first: it validates the tree (an entity
+		// cannot be its own parent or go under a descendant) before this
+		// registry takes ownership, so a rejected cycle changes nothing.
+		const Entity::Identifier ownerIdentifier = getOwnerIdentifier();
+		if (ownerIdentifier != Entity::InvalidIdentifier) {
+			entity->setParentIdentifier(ownerIdentifier, getOwnerLayer() + 1);
+		} else {
+			// A container is not an entity: what it owns directly is a
+			// root, even when the entity came from a parent widget.
+			entity->setParentIdentifier(Entity::InvalidIdentifier, 0);
+		}
+
+		if (entity->_ownerRegistry != nullptr) {
+			entity->_ownerRegistry->releaseOwnership(*entity);
+		}
+
+		entity->_ownerRegistry = this;
+		entity->setSelf(entity);
 		accessDirectEntities().push_back(entity);
 		++getTreeVersion();
+	}
+
+	void EntityRegistry::releaseOwnership(Entity &entity)
+	{
+		auto &entities = accessDirectEntities();
+		const auto iterator =
+			std::find_if(entities.begin(), entities.end(),
+						 [&entity](const std::shared_ptr<Entity> &owned) {
+							 return owned.get() == &entity;
+						 });
+		// Clear the owner before erasing: the erased handle may be the
+		// last one, which destroys the entity and the reference we hold.
+		if (entity._ownerRegistry == this) {
+			entity._ownerRegistry = nullptr;
+		}
+		if (iterator != entities.end()) {
+			entities.erase(iterator);
+			++getTreeVersion();
+		}
+	}
+
+	Entity::Identifier EntityRegistry::getOwnerIdentifier(void) const noexcept
+	{
+		return Entity::InvalidIdentifier;
+	}
+
+	std::int32_t EntityRegistry::getOwnerLayer(void) const noexcept
+	{
+		return 0;
 	}
 
 	bool EntityRegistry::removeOne(Entity::Identifier identifier,
@@ -91,6 +142,9 @@ namespace guillaume::ecs
 		}
 		const auto children = entity->releaseComponents();
 		orphans.insert(orphans.end(), children.begin(), children.end());
+		if (entity->_ownerRegistry == this) {
+			entity->_ownerRegistry = nullptr;
+		}
 		entities.erase(iterator);
 		++getTreeVersion();
 		return true;
@@ -106,6 +160,9 @@ namespace guillaume::ecs
 			}
 			const auto children = entity->releaseComponents();
 			orphans.insert(orphans.end(), children.begin(), children.end());
+			if (entity->_ownerRegistry == this) {
+				entity->_ownerRegistry = nullptr;
+			}
 		}
 		entities.clear();
 		++getTreeVersion();

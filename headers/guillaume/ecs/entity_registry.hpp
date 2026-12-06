@@ -46,10 +46,18 @@ namespace guillaume::ecs
 	 * System::routine asks a traveler for every entity of that tree, starting
 	 * at the scene.
 	 *
+	 * The ownership tree and the parent hierarchy are the same tree. A
+	 * ParentEntity is an entity, so addEntity makes the child its hierarchy
+	 * child too; a Scene is not an entity, so the entities it owns directly
+	 * are roots:
+	 *
 	 * @code
-	 * // Add a child under a parent widget (a ParentEntity).
-	 * child->setParent(parent);	   // parent link and components::Hierarchy
-	 * parent->addEntity(child);	   // ownership
+	 * // Add a child under a parent widget (a ParentEntity): ownership,
+	 * // components::Hierarchy parent and layer follow together.
+	 * parent->addEntity(child);
+	 *
+	 * // Attaching an owned entity to a parent registry transfers ownership.
+	 * child->setParent(parent);
 	 *
 	 * // Remove it later, from any registry above it, with its own children
 	 * // and all their components.
@@ -57,11 +65,13 @@ namespace guillaume::ecs
 	 * @endcode
 	 *
 	 * Things to watch out for:
-	 * - Ownership (addEntity) and the parent link (Entity::setParent) are
-	 *   set separately and can differ. A widget that builds its own
-	 *   children owns them; an entity created through a widget Builder is
-	 *   owned by the scene, whatever parent it was given. This is why
-	 *   removeEntity also follows the parent links.
+	 * - addEntity sets the hierarchy parent and the layer when this registry
+	 *   is an entity (getOwnerIdentifier() is valid). A container such as a
+	 *   scene makes what it owns a root: a hierarchy parent is detached and
+	 *   the layer reset to 0. Adding an entity already owned here does
+	 *   nothing.
+	 * - addEntity rejects a link that would make a cycle, just like
+	 *   Entity::setParent: an entity cannot own itself or an ancestor.
 	 * - getEntities and getEntity look at the entities this registry owns
 	 *   directly; getEntitiesBreadthFirst, getEntityWithSignature,
 	 *   removeEntity and clearEntities go through the nested registries too.
@@ -77,6 +87,9 @@ namespace guillaume::ecs
 		// A system pass compares tree versions to notice that an update()
 		// added or removed entities.
 		friend class System;
+		// addEntity records the owner on the entity and uses setSelf and
+		// setParentIdentifier; setParent asks the previous owner to release.
+		friend class Entity;
 
 		private:
 		/**
@@ -108,6 +121,19 @@ namespace guillaume::ecs
 		 */
 		bool removeOne(Entity::Identifier identifier,
 					   std::vector<Entity::Identifier> &orphans);
+
+		/**
+		 * @brief Stop owning an entity without touching its components.
+		 *
+		 * Erases the entity from the list this registry owns and clears its
+		 * owner link. The owner link is cleared before the erase, because
+		 * the erased handle may be the last one and destroy the entity; the
+		 * hierarchy parent is left as it is, and addEntity or
+		 * Entity::setParent sets the new one. Called when an entity moves to
+		 * another owner, and by Entity::setParent(nullptr).
+		 * @param entity The entity to release.
+		 */
+		void releaseOwnership(Entity &entity);
 
 		/**
 		 * @brief Remove every entity this registry owns, and everything
@@ -162,13 +188,46 @@ namespace guillaume::ecs
 		 * @brief Make this registry own an entity, so that it stays alive
 		 * and systems visit it.
 		 *
-		 * The entity is appended after the ones already owned. Its parent
-		 * link is not touched: call Entity::setParent as well when the
-		 * entity is a child. Adding the same entity twice makes systems
-		 * visit it twice.
+		 * The entity is appended after the ones already owned. When this
+		 * registry is itself an entity (getOwnerIdentifier() is valid), the
+		 * child's components::Hierarchy parent becomes that entity and its
+		 * layer becomes getOwnerLayer() + 1; the ownership tree and the
+		 * parent tree are then one. When this registry is a container
+		 * (getOwnerIdentifier() is Entity::InvalidIdentifier), the entity
+		 * becomes a root: a hierarchy parent it had is detached and its layer
+		 * is reset to 0. When the entity was owned elsewhere, it is released
+		 * from its previous owner, without losing its components. Adding an
+		 * entity already owned here does nothing.
 		 * @param entity The entity to own. Must not be null.
+		 * @throws std::invalid_argument When the entity is null, or when the
+		 * link would make a cycle (the entity is its own parent or a
+		 * descendant of the registry).
 		 */
-		void addEntity(std::shared_ptr<Entity> entity);
+		virtual void addEntity(std::shared_ptr<Entity> entity);
+
+		/**
+		 * @brief Get the identifier of the entity this registry belongs to,
+		 * when it is one.
+		 *
+		 * A ParentEntity is an entity and owns its children: it returns its
+		 * identifier, so addEntity can make the child its hierarchy child.
+		 * A Scene or an EntityRegistryContainer is not an entity and returns
+		 * Entity::InvalidIdentifier: the entities it owns directly are
+		 * roots.
+		 * @return The owner identifier, or Entity::InvalidIdentifier when
+		 * this registry is not an entity.
+		 */
+		virtual Entity::Identifier getOwnerIdentifier(void) const noexcept;
+
+		/**
+		 * @brief Get the layer an entity owned by this registry gets below
+		 * its own.
+		 *
+		 * A ParentEntity returns its own layer, so its children are one
+		 * layer deeper. A container has no layer and returns 0.
+		 * @return The layer of the owning entity, 0 for a container.
+		 */
+		virtual std::int32_t getOwnerLayer(void) const noexcept;
 
 		/**
 		 * @brief Remove an entity, with its children and all their

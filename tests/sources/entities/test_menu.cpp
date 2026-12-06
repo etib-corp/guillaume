@@ -325,8 +325,9 @@ namespace guillaume::entities::tests
 					registry.hasComponent<components::Transform>(content));
 			}
 		}
-		// Each row owns a container, an icon and a label.
-		EXPECT_EQ(menu->getEntities().size(), 6U);
+		// The menu owns the two rows; each row owns its content.
+		EXPECT_EQ(menu->getEntities().size(), 2U);
+		EXPECT_EQ(menu->getEntitiesBreadthFirst().size(), 6U);
 		EXPECT_EQ(
 			registry.getComponent<components::Hierarchy>(menu->getIdentifier())
 				.getChildIdentifiers()

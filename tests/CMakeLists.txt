@@ -18,6 +18,7 @@ set(TEST_SOURCES
     sources/ecs/test_entity.cpp
     sources/ecs/test_entity_filler.cpp
     sources/ecs/test_entity_registry_container.cpp
+    sources/ecs/test_parent_entity.cpp
     sources/ecs/test_system.cpp
     sources/ecs/test_system_filler.cpp
     sources/ecs/test_system_registry.cpp

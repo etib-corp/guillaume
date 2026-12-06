@@ -224,11 +224,12 @@ namespace guillaume::entities
 	 * - Only the children given to setChildren() are arranged. A child
 	 *   attached with `ecs::Entity::setParent()` alone keeps the position
 	 *   its own code gives it.
-	 * - setChildren() only parents the children and records their
-	 *   identifiers in the Layout component: the surface keeps no handle on
-	 *   them. Each child must be owned by an entity registry, the surface
-	 *   itself or another one, or it is destroyed when the last pointer to
-	 *   it goes away.
+	 * - setChildren() parents the children and records their identifiers in
+	 *   the Layout component: the surface keeps no handle on them. Ownership
+	 *   follows the parent link: a child with a self reference (set by
+	 *   addEntity and the builders) becomes owned by the surface, while a
+	 *   child without one must be owned elsewhere or it is destroyed when
+	 *   the last pointer to it goes away.
 	 * - The size of the surface (Bound) is overwritten every frame from its
 	 *   children, its padding and its fixed size.
 	 * - setChildren() needs the surface to be owned by a `std::shared_ptr`,
@@ -313,10 +314,11 @@ namespace guillaume::entities
 		 * identifier is recorded in the Layout component, replacing the
 		 * previous list. The children are arranged at once. Null pointers
 		 * and entities without a valid identifier are skipped. The surface
-		 * only parents the children and records their identifiers: it keeps
-		 * no handle on them, so each one must be owned by an entity
-		 * registry, the surface itself or another one (the builders do
-		 * this).
+		 * parents the children and records their identifiers: it keeps no
+		 * handle on them. Ownership follows the parent link, so a child with
+		 * a self reference (as the builders set) is owned by the surface; a
+		 * child without one must be owned by an entity registry, here or
+		 * elsewhere.
 		 * @param children The children, in layout order (left to right or
 		 * top to bottom).
 		 * @return This surface, for chaining.

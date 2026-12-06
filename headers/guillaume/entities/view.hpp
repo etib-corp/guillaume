@@ -85,9 +85,10 @@ namespace guillaume::entities
 	 * - Sizes, spacing, padding and radius are in dp.
 	 * - Only the entities given to setEntities() (or to the builder) are
 	 *   arranged. Parenting an entity to the view is not enough.
-	 * - Attaching an entity does not make the view own it. Each child must
-	 *   be owned by an entity registry (the view itself or another one),
-	 *   or it is destroyed when the last pointer to it goes away.
+	 * - Ownership follows the parent link: attaching an entity with a self
+	 *   reference (as the builders set) makes the view own it. A child
+	 *   without one stays owned by its entity registry, or is destroyed
+	 *   when the last pointer to it goes away.
 	 * - The position of each layout child and the Bound of the view are
 	 *   overwritten every frame. The size of a child is never changed.
 	 * - Without a fixed width or height, the view takes the size of its
@@ -245,9 +246,10 @@ namespace guillaume::entities
 			/**
 			 * @brief Set the entities the view arranges, in layout order.
 			 *
-			 * The builder keeps the pointers only until the view is built.
-			 * The view does not own them either: each entity must be owned
-			 * by an entity registry.
+			 * The builder keeps the pointers only until the view is
+			 * built. The view then parents them; an entity with a self
+			 * reference (as built widgets have) is owned by the view, the
+			 * others must be owned by an entity registry.
 			 * @param entities The entities to arrange. Null entries are
 			 * skipped. Empty by default.
 			 * @return Reference to this builder for chaining.
@@ -265,8 +267,9 @@ namespace guillaume::entities
 			 * for a root entity.
 			 * @param pose The pose of the top-left corner of the view.
 			 * @param entities The entities to arrange, in layout order.
-			 * They are parented to the view; each must be owned by an
-			 * entity registry. May be empty.
+			 * They are parented to the view, which owns those with a self
+			 * reference; the others must be owned by an entity registry.
+			 * May be empty.
 			 * @return The registered view.
 			 */
 			std::shared_ptr<View> makeDefaultView(
@@ -282,8 +285,9 @@ namespace guillaume::entities
 			 * @param pose The pose of the top-left corner of the view.
 			 * @param color The background color (RGBA).
 			 * @param entities The entities to arrange, in layout order.
-			 * They are parented to the view; each must be owned by an
-			 * entity registry. May be empty.
+			 * They are parented to the view, which owns those with a self
+			 * reference; the others must be owned by an entity registry.
+			 * May be empty.
 			 * @return The registered view.
 			 */
 			std::shared_ptr<View> makeColorView(
@@ -437,11 +441,12 @@ namespace guillaume::entities
 		 *
 		 * Each entity is parented to the view and its identifier recorded,
 		 * in order, as a layout child in `components::Layout`; the children
-		 * are arranged at once. The view only parents the entities and
-		 * records their identifiers: it keeps no pointer to them, so each
-		 * must be owned by an entity registry, the view itself or another
-		 * one. An entity of the previous list that is left out of the new
-		 * one stays parented to the view but is not arranged.
+		 * are arranged at once. The view keeps no pointer to them.
+		 * Ownership follows the parent link: an entity with a self
+		 * reference (as built widgets have) becomes owned by the view, the
+		 * others must be owned by an entity registry. An entity of the
+		 * previous list that is left out of the new one stays parented to
+		 * the view but is not arranged.
 		 * @param entities The entities to arrange, in layout order. Null
 		 * entries are skipped.
 		 * @return Reference to this view for chaining.

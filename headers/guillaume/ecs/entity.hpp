@@ -37,6 +37,7 @@
 namespace guillaume::ecs
 {
 	class ComponentRegistry;
+	class EntityRegistry;
 
 	/**
 	 * @brief One thing in the UI: an identifier, a signature and a place in
@@ -57,17 +58,18 @@ namespace guillaume::ecs
 	 * ParentEntityFiller, which create the components, set the signature and
 	 * attach the Hierarchy. A bare Entity has none of that.
 	 *
-	 * Two different links make up the tree, and a child needs both:
+	 * The ownership tree and the parent hierarchy are the same tree. A parent
+	 * widget that owns a child is also its hierarchy parent:
 	 * @code
-	 * child->setParent(parent);	   // parent link: layout, depth, Hierarchy
-	 * parent->addEntity(child);	   // ownership: lifetime, visited by
-	 * systems
+	 * parent->addEntity(child);	// ownership and Hierarchy parent together
+	 * child->setParent(parent);	// transfers ownership to the parent
 	 * @endcode
-	 * setParent alone does not keep the child alive (the entity only holds a
-	 * weak reference to its parent, and the parent none to the child), and
-	 * systems only visit entities owned, directly or not, by the scene's
-	 * EntityRegistry. The owner is not always the parent: the widget
-	 * Builders register what they create in the scene itself.
+	 * setParent keeps only a weak reference to the parent, but hands the
+	 * child to the parent registry when the entity has a self reference
+	 * (EntityRegistry::addEntity sets one, and so do the builders). A child
+	 * therefore stays alive as long as its parent does. A scene or another
+	 * EntityRegistryContainer is not an entity: it owns its roots without
+	 * making them children of anything.
 	 *
 	 * @note Entities are handled through `std::shared_ptr`.
 	 * @see EntityFiller
@@ -95,6 +97,7 @@ namespace guillaume::ecs
 
 		private:
 		friend class ComponentRegistry;
+		friend class EntityRegistry;
 
 		/**
 		 * @brief Hand out the identifier of a new entity.
@@ -136,6 +139,24 @@ namespace guillaume::ecs
 		ComponentRegistry *_hierarchyRegistry {
 			nullptr
 		};	  ///< Registry holding this entity's Hierarchy; nullptr if none
+		EntityRegistry *_ownerRegistry {
+			nullptr
+		};	  ///< Registry that owns this entity; nullptr if none
+		std::weak_ptr<Entity> _self;	///< Weak reference to this entity
+
+		/**
+		 * @brief Mirror a parent link into components::Hierarchy and the
+		 * layer, without a parent `shared_ptr`.
+		 *
+		 * Updates the child lists of the previous and of the new parent,
+		 * the parent identifier and the layers of the entity and of its
+		 * descendants.
+		 * @param parentIdentifier The parent identifier, or
+		 * Entity::InvalidIdentifier to detach the entity.
+		 * @param layer The new layer of the entity.
+		 */
+		void applyHierarchyParent(Entity::Identifier parentIdentifier,
+								  std::int32_t layer);
 
 		protected:
 		/**
@@ -227,6 +248,18 @@ namespace guillaume::ecs
 		std::int32_t getLayer(void) const noexcept;
 
 		/**
+		 * @brief Give the entity a weak reference to itself.
+		 *
+		 * setParent needs it to hand the entity to the parent registry: it
+		 * cannot build a `std::shared_ptr` from `this`. EntityRegistry::
+		 * addEntity sets it, and so do the builders before they attach a
+		 * widget to its parent.
+		 * @param self The shared pointer that owns this entity. It must
+		 * point to this entity.
+		 */
+		void setSelf(const std::shared_ptr<Entity> &self);
+
+		/**
 		 * @brief Attach the entity under another one, or detach it.
 		 *
 		 * The layer becomes the parent's layer plus one (0 when detached).
@@ -237,9 +270,15 @@ namespace guillaume::ecs
 		 * recomputed. Those writes mark the Hierarchy components changed
 		 * when a value differs.
 		 *
-		 * The parent does not take ownership: also register the entity with
-		 * EntityRegistry::addEntity (usually on the parent) so that it stays
-		 * alive and systems visit it.
+		 * The parent takes ownership when it is an EntityRegistry and the
+		 * entity has a self reference (setSelf): the entity leaves its
+		 * previous owner without losing its components and is added to the
+		 * parent. The ownership tree and the parent links are therefore the
+		 * same tree. Without a self reference the entity is only parented;
+		 * EntityRegistry::addEntity later gives it one.
+		 *
+		 * A null parent detaches the entity from the hierarchy and releases
+		 * its current ownership, without removing its components.
 		 * @param parent The new parent, or nullptr to make the entity a
 		 * root. Only a weak reference is kept.
 		 * @return Reference to this entity, for chaining.
@@ -248,6 +287,26 @@ namespace guillaume::ecs
 		 * tree is left as it was.
 		 */
 		Entity &setParent(std::shared_ptr<Entity> parent);
+
+		/**
+		 * @brief Set the hierarchy parent and layer from identifiers.
+		 *
+		 * Mirrors the parent link into components::Hierarchy and the layer,
+		 * exactly as setParent does, but without a parent `shared_ptr` and
+		 * without touching ownership. EntityRegistry::addEntity uses it when
+		 * the owning registry is itself an entity, so that ownership and the
+		 * hierarchy stay one tree. Like setParent, it rejects a link that
+		 * would make a cycle: an entity cannot be its own parent or go under
+		 * one of its descendants.
+		 * @param parentIdentifier The parent identifier, or
+		 * Entity::InvalidIdentifier to detach the entity.
+		 * @param layer The new layer of the entity.
+		 * @return Reference to this entity, for chaining.
+		 * @throws std::invalid_argument When the parent is the entity itself
+		 * or one of its descendants. The tree is left as it was.
+		 */
+		Entity &setParentIdentifier(Entity::Identifier parentIdentifier,
+									std::int32_t layer);
 
 		/**
 		 * @brief Drop the entity's place in the tree and all its components.
@@ -264,9 +323,15 @@ namespace guillaume::ecs
 		std::vector<Identifier> releaseComponents(void);
 
 		/**
-		 * @brief Get the parent entity.
-		 * @return The parent, or nullptr when the entity has none or when the
-		 * parent object was destroyed.
+		 * @brief Get the parent entity, when one was given to setParent.
+		 *
+		 * An entity owned by a parent widget through EntityRegistry::
+		 * addEntity has a hierarchy parent but no `shared_ptr` parent: this
+		 * returns nullptr for it. Read the tree from components::Hierarchy
+		 * in that case, or keep the parent pointer when it is available.
+		 * @return The parent, or nullptr when the entity has none, when it
+		 * was only owned through addEntity, or when the parent object was
+		 * destroyed.
 		 */
 		std::shared_ptr<Entity> getParent(void) const noexcept;
 	};

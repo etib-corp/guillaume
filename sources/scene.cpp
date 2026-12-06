@@ -22,6 +22,7 @@
 
 #include "guillaume/scene.hpp"
 
+#include "guillaume/components/hierarchy.hpp"
 #include "guillaume/components/transform.hpp"
 #include "guillaume/entities/view.hpp"
 #include "guillaume/entities/text.hpp"
@@ -174,9 +175,12 @@ namespace guillaume
 		for (const auto &entity: directEntities) {
 			const auto id = entity->getIdentifier();
 
-			// A builder registers children in the scene too: an entity
-			// with a parent is not a root and is left where it is.
-			if (entity->getParent() != nullptr) {
+			// Only the roots are placed: an entity with a hierarchy parent
+			// belongs to a parent widget, even when it is registered in the
+			// scene, and is left where it is.
+			if (_componentRegistry.hasComponent<components::Hierarchy>(id)
+				&& _componentRegistry.getComponent<components::Hierarchy>(id)
+					   .hasParent()) {
 				continue;
 			}
 
