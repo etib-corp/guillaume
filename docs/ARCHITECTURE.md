@@ -78,7 +78,9 @@ Guillaume stores state the ECS way and composes UI the widget way:
   time it is added; there is no central list to register a new component in.
 - **Systems** own everything that happens every frame for a kind of
   component: input hit-testing, measuring, layout, rendering. Each system
-  declares the components it needs and a phase.
+  declares the components it needs and a phase. Render systems consult
+  `ComponentRegistry::hasChanged` and skip the upload when nothing changed,
+  relying on the per-frame `resetChangedFlags`.
 - **Entities are thin facades.** An entity class such as `Button` or
   `NavigationDrawer` holds no state and no rule. It creates its components
   and child entities, and its setters write components and call the

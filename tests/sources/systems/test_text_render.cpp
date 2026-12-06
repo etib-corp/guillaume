@@ -153,6 +153,37 @@ TEST_F(TextRenderFixture, UpdatesRenderObjectWhenPoseChanges)
 	EXPECT_EQ(textRenderSystem.size(), 1);
 }
 
+TEST_F(TextRenderFixture, SkipsUploadWhenNothingChanged)
+{
+	textRenderSystem.update(entityIdentifier);
+	componentRegistry.resetChangedFlags();
+	textRenderSystem.update(entityIdentifier);
+
+	EXPECT_EQ(enginePtr->createObjectCallCount, 1);
+	EXPECT_EQ(enginePtr->updateObjectCallCount, 0);
+	EXPECT_EQ(textRenderSystem.size(), 1);
+
+	// The unchanged update still marks the object used, so a full frame
+	// around it keeps the handle.
+	textRenderSystem.prepare();
+	textRenderSystem.update(entityIdentifier);
+	textRenderSystem.cleanup();
+
+	EXPECT_EQ(enginePtr->removeObjectCallCount, 0);
+	EXPECT_EQ(textRenderSystem.size(), 1);
+
+	// Changing the text marks the entity changed and the next update
+	// uploads the new content.
+	componentRegistry
+		.getComponent<guillaume::components::Text>(entityIdentifier)
+		.setContent("New content");
+	textRenderSystem.update(entityIdentifier);
+
+	EXPECT_EQ(enginePtr->updateObjectCallCount, 1);
+	EXPECT_EQ(renderableText(enginePtr->lastUpdate()), "New content");
+	EXPECT_EQ(textRenderSystem.size(), 1);
+}
+
 TEST_F(TextRenderFixture, RemovesRenderObjectWhenNoSceneUsesIt)
 {
 	// First frame: the active scene renders its text.

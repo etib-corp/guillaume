@@ -60,6 +60,11 @@ namespace guillaume::systems
 	 * during a frame (it was destroyed or lost a component) has its engine
 	 * object removed at the end of that frame.
 	 *
+	 * An entity whose components did not change since the last upload needs
+	 * no new renderable: keepIfUnchanged() sets its `used` flag and tells
+	 * the system to skip the upload, so the engine object kept from the
+	 * previous frame stays alive.
+	 *
 	 * The sequence in a render system is:
 	 * @code
 	 * void MyRender::prepare(void) { markAllUnused(); }
@@ -150,6 +155,37 @@ namespace guillaume::systems
 				return nullptr;
 			}
 			return &it->second;
+		}
+
+		/**
+		 * @brief Keep the engine object of an entity whose components did
+		 * not change.
+		 *
+		 * A render system calls it before building a renderable: when no
+		 * component of the entity changed and the entity already owns an
+		 * engine object, the object kept from the previous frame is still
+		 * correct, so the upload can be skipped. The `used` flag is set, so
+		 * cleanup() does not remove the object.
+		 * @param changed Whether a component of the entity changed since the
+		 * flags were last reset (ComponentRegistry::hasChanged).
+		 * @param identifier The entity to keep.
+		 * @return `true` when the caller can skip the upload, because
+		 * `changed` is false and the entity already has a handle. `false`
+		 * when the renderable must be built: a component changed, or the
+		 * entity has no engine object yet.
+		 */
+		bool keepIfUnchanged(bool changed,
+							 const ecs::Entity::Identifier &identifier)
+		{
+			if (changed) {
+				return false;
+			}
+			RenderHandle *handle = find(identifier);
+			if (handle == nullptr) {
+				return false;
+			}
+			handle->used = true;
+			return true;
 		}
 
 		/**

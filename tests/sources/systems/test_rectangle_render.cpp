@@ -214,6 +214,36 @@ namespace guillaume::systems::tests
 		EXPECT_EQ(lastRenderable()->getMeshes().size(), 1u);
 	}
 
+	TEST_F(TestRectangleRender, SkipsUploadWhenNothingChanged)
+	{
+		const auto entity = createRectangle();
+
+		_system->update(entity);
+		_componentRegistry.resetChangedFlags();
+		_system->update(entity);
+
+		EXPECT_EQ(_engineMock->createObjectCallCount, 1u);
+		EXPECT_EQ(_engineMock->updateObjectCallCount, 0u);
+		EXPECT_EQ(_system->size(), 1u);
+
+		// The unchanged update still marks the object used, so a full frame
+		// around it keeps the handle.
+		_system->prepare();
+		_system->update(entity);
+		_system->cleanup();
+
+		EXPECT_EQ(_engineMock->removeObjectCallCount, 0u);
+		EXPECT_EQ(_system->size(), 1u);
+
+		// Changing a component of the entity uploads the new mesh.
+		_componentRegistry.getComponent<components::Bound>(entity).setWidth(
+			120.0f);
+		_system->update(entity);
+
+		EXPECT_EQ(_engineMock->updateObjectCallCount, 1u);
+		EXPECT_EQ(_system->size(), 1u);
+	}
+
 	TEST_F(TestRectangleRender, NegativeWidthThrows)
 	{
 		components::Borders borders;

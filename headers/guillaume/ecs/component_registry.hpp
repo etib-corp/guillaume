@@ -113,9 +113,9 @@ namespace guillaume::ecs
 	 * is called by Application::routine once the four phases have run. So a
 	 * flag raised during a frame, or between two frames by application code,
 	 * stays visible until the end of the frame in progress. A frame in which
-	 * no flag is raised means the UI has settled. The flags are information
-	 * only: System::routine visits every matching entity every frame,
-	 * whether it changed or not.
+	 * no flag is raised means the UI has settled. Render systems read
+	 * hasChanged() and skip the upload of an unchanged entity, but
+	 * System::routine still visits every matching entity every frame.
 	 *
 	 * Things to watch out for:
 	 * - Adding a component here does not update the signature of the entity

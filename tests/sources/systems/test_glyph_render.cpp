@@ -114,6 +114,36 @@ TEST_F(GlyphRenderFixture, UpdatesTheSameRenderObjectOnLaterFrames)
 	EXPECT_EQ(glyphRender->size(), 1U);
 }
 
+TEST_F(GlyphRenderFixture, SkipsUploadWhenNothingChanged)
+{
+	glyphRender->update(entityIdentifier);
+	componentRegistry.resetChangedFlags();
+	glyphRender->update(entityIdentifier);
+
+	EXPECT_EQ(engine->createObjectCallCount, 1);
+	EXPECT_EQ(engine->updateObjectCallCount, 0);
+	EXPECT_EQ(glyphRender->size(), 1U);
+
+	// The unchanged update still marks the object used, so a full frame
+	// around it keeps the handle.
+	glyphRender->prepare();
+	glyphRender->update(entityIdentifier);
+	glyphRender->cleanup();
+
+	EXPECT_EQ(engine->removeObjectCallCount, 0);
+	EXPECT_EQ(glyphRender->size(), 1U);
+
+	// Changing the icon marks the entity changed and the next update
+	// uploads the new glyph.
+	componentRegistry
+		.getComponent<guillaume::components::Glyph>(entityIdentifier)
+		.setName("favorite");
+	glyphRender->update(entityIdentifier);
+
+	EXPECT_EQ(engine->updateObjectCallCount, 1);
+	EXPECT_EQ(glyphRender->size(), 1U);
+}
+
 TEST_F(GlyphRenderFixture, UnknownGlyphNameStillRenders)
 {
 	componentRegistry
