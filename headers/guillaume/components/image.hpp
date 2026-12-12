@@ -44,9 +44,12 @@ namespace guillaume::components
 	 * 	.setFallbackPath("images/placeholder.png");
 	 * @endcode
 	 *
-	 * @note The image has no size of its own: set the Bound, or the image
-	 * is drawn with a size of zero. The aspect ratio of the texture is not
-	 * preserved.
+	 * @note The component has no size of its own. When components::Bound
+	 * has a zero dimension systems::ImageRender measures it: a Bound of
+	 * 0 x 0 takes the texture's pixel size, in dp, and a single given
+	 * dimension derives the other from the texture's aspect ratio. Set the
+	 * Bound when the layout needs a fixed rectangle: the texture is then
+	 * stretched to it, whatever its aspect ratio.
 	 * @note The load state belongs to systems::ImageRender, which rewrites
 	 * it every frame. Read it; do not set it.
 	 *

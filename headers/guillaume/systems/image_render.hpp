@@ -45,8 +45,9 @@ namespace guillaume::systems
 	 *   size of components::Bound, and the texture path and fallback path
 	 *   of components::Image.
 	 * - Writes: the load state of components::Image
-	 *   (components::Image::setLoadState), and one engine object per entity,
-	 *   rebuilt and uploaded every frame.
+	 *   (components::Image::setLoadState), the zero dimensions of
+	 *   components::Bound when it measures the texture, and one engine
+	 *   object per entity, rebuilt and uploaded every frame.
 	 *
 	 * Each frame the texture is requested from the resource provider. If it
 	 * cannot be loaded the fallback path is tried. The Image ends up
@@ -55,8 +56,11 @@ namespace guillaume::systems
 	 * and a picture drawn on an earlier frame is removed.
 	 *
 	 * Things to know:
-	 * - The picture fills the bound exactly: the aspect ratio of the
-	 *   texture is not preserved. Size the Bound accordingly.
+	 * - A bound with a zero dimension is measured from the texture: a
+	 *   0 x 0 bound takes the texture's pixel size, in dp, and a single
+	 *   given dimension derives the other from the texture's aspect ratio.
+	 *   A bound given in full is filled exactly, which stretches the
+	 *   texture and drops its aspect ratio.
 	 * - The quad lies in the plane of the entity: it follows the
 	 *   orientation of the Transform, around the top-left corner given by
 	 *   its position.

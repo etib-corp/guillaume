@@ -62,11 +62,15 @@ namespace guillaume::entities
 	 * the setters afterwards.
 	 *
 	 * Watch out:
-	 * - No system measures the texture. The picture fills the Bound, so
-	 *   give the image a size with Builder::withSize(), setSize() or
-	 *   setAspectRatio().
-	 * - The texture is stretched to the Bound; the aspect ratio of the file
-	 *   is not preserved.
+	 * - An image whose Bound has a zero dimension is measured by
+	 *   systems::ImageRender: the missing dimension takes the texture's
+	 *   pixel size, in dp, or follows the texture's aspect ratio when the
+	 *   other dimension is given. Set a size with Builder::withSize(),
+	 *   setSize() or setAspectRatio() when the layout needs a fixed
+	 *   rectangle.
+	 * - A Bound given in full is filled exactly: the texture is stretched
+	 *   to it, so its aspect ratio survives only where the measurement
+	 *   above derived it.
 	 * - getLoadState() is `Pending` until the first Render phase.
 	 *
 	 * @see components::Image, systems::ImageRender, Icon
