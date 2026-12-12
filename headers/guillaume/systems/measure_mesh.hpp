@@ -106,8 +106,8 @@ namespace guillaume::systems
 	 *
 	 * Things to know:
 	 * - The Bound of a model entity is overwritten every frame.
-	 * - The model must exist: the result of the load is used without a
-	 *   check, unlike in systems::MeshRender.
+	 * - The model file may be missing: update() logs a warning and returns
+	 *   without touching the Bound, like systems::MeshRender.
 	 *
 	 * @see components::Mesh, systems::MeshRender
 	 * @see MeasureMeshCacheKey
