@@ -96,6 +96,7 @@ set(TEST_SOURCES
     sources/systems/test_input_events.cpp
     sources/systems/test_overlay.cpp
     sources/systems/test_keyboard_control.cpp
+    sources/systems/test_measure_mesh.cpp
     sources/systems/test_measure_text.cpp
     sources/systems/test_text_input.cpp
     sources/systems/test_text_render.cpp
