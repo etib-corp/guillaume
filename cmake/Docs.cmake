@@ -67,7 +67,9 @@ function(add_project_docs)
     set(DOXYGEN_WARN_IF_UNDOCUMENTED YES)
     set(DOXYGEN_WARN_IF_DOC_ERROR    YES)
     set(DOXYGEN_WARN_NO_PARAMDOC     YES)
-    set(DOXYGEN_WARN_AS_ERROR        NO)
+    # The site builds clean since #147, so the Docs CI job now fails on any
+    # Doxygen warning instead of quietly shipping a broken page (#173).
+    set(DOXYGEN_WARN_AS_ERROR        YES)
     set(DOXYGEN_QUIET                NO)
 
     # -- Source browsing / graphs -----------------------------------------------
@@ -80,7 +82,9 @@ function(add_project_docs)
     set(DOXYGEN_INCLUDED_BY_GRAPH    YES)
     set(DOXYGEN_CALL_GRAPH           YES)
     set(DOXYGEN_CALLER_GRAPH         YES)
-    set(DOXYGEN_DOT_GRAPH_MAX_NODES 300)
+    # Above the widest caller graph (Component::setHasChanged is called from
+    # some 370 symbols), so that Doxygen does not skip those graphs.
+    set(DOXYGEN_DOT_GRAPH_MAX_NODES 500)
     set(DOXYGEN_USE_MATHJAX          YES)
 
     # -- Gather source files ----------------------------------------------------
