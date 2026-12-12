@@ -27,7 +27,21 @@ GUILLAUME is a C++ UI framework designed for modern desktop and extended reality
 - `examples/` — example applications
 - `docs/` — architecture docs, build guide, code/contribution conventions
 - `scripts/` — helper scripts (`run-clang-format.sh`)
+- `fonts/` — bundled font families, installed next to the package
 - `build/` — CMake build output (auto-generated; do not edit)
+
+### Bundled assets
+
+- Fonts come from [fonts.google.com](https://fonts.google.com/) downloads only,
+  never from a CDN or a third-party mirror.
+- One directory per family: `fonts/<Family>/<Family>-<Weight>.ttf`; icon fonts
+  use `fonts/Material_Symbols_<Style>/`, as in
+  `examples/evan/assets/fonts/Material_Symbols_Outlined/`.
+- Keep the `LICENSE.txt` and `README.txt` shipped in the download next to the
+  font files. Roboto and Material Symbols are Apache-2.0; most other Google
+  Fonts are OFL.
+- The library installs `fonts/` through the root `CMakeLists.txt`. A new family
+  also needs its resolution in `guillaume::theme::fontPath`.
 
 ## Build and test
 
@@ -121,6 +135,12 @@ cmake -S . -B build -DBUILD_DOCS=ON
   - Changing C++ standard, CMake minimum version, or compiler flags
   - Adding new external dependencies or changing dependency versions
   - Changing public API that affects ABI (virtual methods, class layouts)
+
+Approved exceptions, recorded here so they are not asked again:
+
+- the SQLite thread-safety build option for #142;
+- the release and CI workflow changes of #27 and #136;
+- editing this file to record asset and tooling decisions.
 
 ## Change checklist
 
