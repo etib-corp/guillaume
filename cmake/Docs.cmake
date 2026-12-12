@@ -67,7 +67,9 @@ function(add_project_docs)
     set(DOXYGEN_WARN_IF_UNDOCUMENTED YES)
     set(DOXYGEN_WARN_IF_DOC_ERROR    YES)
     set(DOXYGEN_WARN_NO_PARAMDOC     YES)
-    set(DOXYGEN_WARN_AS_ERROR        NO)
+    # The site builds clean since #147, so the Docs CI job now fails on any
+    # Doxygen warning instead of quietly shipping a broken page (#173).
+    set(DOXYGEN_WARN_AS_ERROR        YES)
     set(DOXYGEN_QUIET                NO)
 
     # -- Source browsing / graphs -----------------------------------------------
