@@ -80,7 +80,9 @@ function(add_project_docs)
     set(DOXYGEN_INCLUDED_BY_GRAPH    YES)
     set(DOXYGEN_CALL_GRAPH           YES)
     set(DOXYGEN_CALLER_GRAPH         YES)
-    set(DOXYGEN_DOT_GRAPH_MAX_NODES 300)
+    # Above the widest caller graph (Component::setHasChanged is called from
+    # some 370 symbols), so that Doxygen does not skip those graphs.
+    set(DOXYGEN_DOT_GRAPH_MAX_NODES 500)
     set(DOXYGEN_USE_MATHJAX          YES)
 
     # -- Gather source files ----------------------------------------------------
